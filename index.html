@@ -1,0 +1,3940 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 감사릴레이 온라인 스토리북</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Noto+Serif+KR:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <!-- SheetJS for browser-side Excel (.xlsx) upload in Admin Mode -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg-paper: #FAF6F0;
+      --bg-card: #FFFFFF;
+      --bg-warm: #F4ECE1;
+      --bg-warm-deep: #EBDDCB;
+      --ink-primary: #2B2420;
+      --ink-secondary: #5E534C;
+      --ink-muted: #8C7E74;
+      --accent: #C46B3B;
+      --accent-dark: #9E4F26;
+      --accent-soft: #F7E8DE;
+      --gold: #C89747;
+      --gold-soft: #F9F0DD;
+      --sage: #5A7D6A;
+      --sage-soft: #E5EFE9;
+      --border: #E8DEC9;
+      --shadow-sm: 0 2px 10px rgba(43, 36, 32, 0.05);
+      --shadow-md: 0 10px 30px rgba(43, 36, 32, 0.09);
+      --shadow-lg: 0 24px 60px rgba(43, 36, 32, 0.18);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --font-serif: 'Noto Serif KR', Georgia, 'Batang', serif;
+      --font-sans: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(200, 151, 71, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 88% 22%, rgba(196, 107, 59, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(90, 125, 106, 0.06) 0%, transparent 45%);
+      color: var(--ink-primary);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: rgba(250, 246, 240, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--gold));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(196, 107, 59, 0.25);
+    }
+    .brand-text strong {
+      display: block;
+      font-family: var(--font-serif);
+      font-size: 15px;
+      color: var(--ink-primary);
+      letter-spacing: -0.02em;
+    }
+    .brand-text span {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--bg-warm);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-tab:hover { color: var(--ink-primary); background: rgba(255,255,255,0.6); }
+    .nav-tab.active {
+      background: var(--bg-card);
+      color: var(--accent-dark);
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .admin-trigger {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .admin-trigger:hover {
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+    }
+    .admin-trigger.hidden-mode { display: none; }
+
+    /* Hero Book Cover */
+    .hero {
+      max-width: 1240px;
+      margin: 28px auto 24px;
+      padding: 0 20px;
+    }
+    .hero-book {
+      position: relative;
+      background: linear-gradient(135deg, #2D241E 0%, #433227 52%, #5A3B28 100%);
+      color: #FAF6F0;
+      border-radius: var(--radius-lg);
+      padding: 44px 42px 36px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    .hero-book::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 82% 20%, rgba(217, 155, 82, 0.28) 0%, transparent 48%),
+        radial-gradient(circle at 12% 88%, rgba(196, 107, 59, 0.22) 0%, transparent 45%);
+      pointer-events: none;
+    }
+    .hero-book::after {
+      content: '';
+      position: absolute;
+      left: 16px;
+      top: 16px;
+      bottom: 16px;
+      width: 3px;
+      background: linear-gradient(to bottom, transparent, rgba(217,155,82,0.55), transparent);
+      border-radius: 3px;
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #F3D9B1;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 3.8vw, 42px);
+      font-weight: 900;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+      color: #FFFDF9;
+    }
+    .hero-subtitle {
+      font-size: 15px;
+      color: rgba(250, 246, 240, 0.84);
+      max-width: 560px;
+      margin-bottom: 24px;
+      line-height: 1.75;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn-primary {
+      border: none;
+      background: linear-gradient(135deg, #D9824B, #C46B3B);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 11px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(196, 107, 59, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(196, 107, 59, 0.45); }
+    .btn-ghost-light {
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.08);
+      color: #FAF6F0;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 11px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn-ghost-light:hover { background: rgba(255,255,255,0.16); }
+
+    .hero-stats {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      backdrop-filter: blur(8px);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat-box {
+      background: rgba(0, 0, 0, 0.18);
+      border-radius: 12px;
+      padding: 13px 14px;
+    }
+    .stat-label {
+      font-size: 11.5px;
+      color: rgba(250, 246, 240, 0.7);
+      margin-bottom: 4px;
+    }
+    .stat-value {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 700;
+      color: #FFE7C2;
+      line-height: 1.2;
+    }
+    .stat-value small { font-size: 13px; font-weight: 400; color: rgba(255,255,255,0.75); }
+    .goal-wrap {
+      border-top: 1px solid rgba(255,255,255,0.14);
+      padding-top: 14px;
+    }
+    .goal-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #F3D9B1;
+      margin-bottom: 7px;
+    }
+    .goal-bar {
+      height: 8px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .goal-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #E8B86B, #E07B47);
+      border-radius: 999px;
+      transition: width 0.6s ease;
+    }
+
+    /* Main Container */
+    .main {
+      max-width: 1240px;
+      margin: 0 auto 64px;
+      padding: 0 20px;
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .search-box {
+      flex: 1 1 240px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .search-box input:focus { border-color: var(--accent); background: #fff; }
+    .search-box::before {
+      content: '🔍';
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      opacity: 0.65;
+    }
+    .filter-select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+      cursor: pointer;
+      outline: none;
+    }
+    .filter-select:focus { border-color: var(--accent); }
+    .btn-reset {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      padding: 9px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn-reset:hover { background: var(--bg-warm); color: var(--ink-primary); }
+    .result-pill {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-left: auto;
+      font-weight: 500;
+    }
+
+    /* Episode Chapter Block */
+    .episode-block {
+      margin-bottom: 42px;
+    }
+    .episode-header {
+      background: linear-gradient(120deg, var(--bg-card) 0%, #FCF8F2 100%);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+    .ep-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ep-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ep-badge {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+    .ep-date-badge {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      background: var(--bg-warm);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .ep-date-badge.upcoming {
+      background: var(--gold-soft);
+      color: #8A611C;
+      font-weight: 600;
+    }
+    .ep-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .ep-video-btn {
+      border: none;
+      background: #2B2420;
+      color: #FAF6F0;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 12px rgba(43, 36, 32, 0.16);
+    }
+    .ep-video-btn:hover { background: var(--accent-dark); transform: translateY(-1px); }
+
+    /* Story Card Grid */
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .story-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .story-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: #D7BEA2;
+    }
+    .card-photos-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      background: var(--bg-warm-deep);
+      height: 82px;
+      overflow: hidden;
+    }
+    .strip-slot {
+      position: relative;
+      background: linear-gradient(145deg, #F3E9DC, #E9D9C5);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .strip-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .strip-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #9A8675;
+      font-size: 10px;
+      gap: 2px;
+      text-align: center;
+      padding: 4px;
+    }
+    .strip-placeholder span { font-size: 15px; opacity: 0.7; }
+
+    .card-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .seq-num {
+      font-family: var(--font-serif);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      padding: 2px 9px;
+      border-radius: 6px;
+    }
+    .card-date {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+    .recipient-row {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .recipient-name {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+    .recipient-dept {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sage);
+      background: var(--sage-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .repeat-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #8A611C;
+      background: var(--gold-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .card-excerpt {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 14px;
+      flex: 1;
+      position: relative;
+      padding-left: 11px;
+      border-left: 2px solid var(--bg-warm-deep);
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .read-more {
+      color: var(--accent-dark);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Book Flip Reader View */
+    .flip-shell {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+    .flip-toolbar {
+      background: var(--bg-warm);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .flip-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .flip-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .flip-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-dark); }
+    .flip-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .flip-spread {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      min-height: 560px;
+    }
+    .spread-left {
+      background: #F7F1E7;
+      padding: 30px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .spread-left::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0; bottom: 0;
+      width: 24px;
+      background: linear-gradient(to right, transparent, rgba(43, 36, 32, 0.05));
+      pointer-events: none;
+    }
+    .spread-right {
+      background: #FFFDF9;
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .photo-grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .photo-frame {
+      background: #fff;
+      padding: 8px 8px 24px;
+      border-radius: 6px;
+      box-shadow: 0 4px 14px rgba(43, 36, 32, 0.09);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      position: relative;
+    }
+    .photo-frame:hover { transform: scale(1.02); }
+    .photo-box {
+      aspect-ratio: 4 / 3;
+      background: linear-gradient(145deg, #F3E9DC, #E8D7C2);
+      border-radius: 3px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .photo-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      color: #8C7662;
+    }
+    .photo-empty .ph-icon { font-size: 24px; margin-bottom: 4px; opacity: 0.7; }
+    .photo-empty .ph-num { font-size: 12px; font-weight: 600; }
+    .photo-empty .ph-path { font-size: 10px; opacity: 0.75; margin-top: 2px; word-break: break-all; }
+    .photo-caption {
+      position: absolute;
+      bottom: 5px;
+      left: 10px;
+      right: 10px;
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .letter-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+    .letter-kicker {
+      font-size: 12px;
+      color: var(--accent-dark);
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .letter-recipient {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--ink-primary);
+      letter-spacing: -0.02em;
+    }
+    .letter-body {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      line-height: 1.95;
+      color: #342B26;
+      white-space: pre-line;
+      flex: 1;
+    }
+    .letter-signoff {
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .letter-signoff strong {
+      font-family: var(--font-serif);
+      color: var(--accent-dark);
+      font-weight: 600;
+    }
+
+    /* Video Archive View */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px;
+    }
+    .video-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .video-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .video-thumb {
+      background: linear-gradient(135deg, #2D241E, #4D382B);
+      color: #FAF6F0;
+      padding: 26px 22px;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .play-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(217, 130, 75, 0.92);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      transition: transform 0.2s;
+    }
+    .video-thumb:hover .play-circle { transform: scale(1.08); }
+    .video-card-body { padding: 16px 18px; flex: 1; }
+    .video-member-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .member-chip {
+      border: 1px solid var(--border);
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .member-chip:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); }
+
+    /* Stats & Insights View */
+    .insights-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .insight-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .insight-card.full { grid-column: 1 / -1; }
+    .insight-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--ink-primary);
+    }
+    .insight-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 115px 1fr 48px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 9px;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 8px;
+      transition: background 0.15s;
+    }
+    .bar-row:hover { background: var(--bg-paper); }
+    .bar-track {
+      height: 10px;
+      background: var(--bg-warm);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      border-radius: 999px;
+    }
+    .bar-fill.sage { background: linear-gradient(90deg, var(--sage), #7CA18C); }
+    .keyword-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 0;
+    }
+    .kw-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--bg-paper);
+      border: 1px solid var(--border);
+      color: var(--ink-primary);
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .kw-pill:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); transform: translateY(-1px); }
+    .kw-pill small { font-size: 11px; color: var(--ink-muted); }
+
+    /* Modal Backdrop (Story Detail / Video / Admin) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(25, 20, 17, 0.72);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-book {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 1040px;
+      max-height: 92vh;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      animation: popIn 0.22s ease;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .modal-head {
+      background: var(--bg-warm);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-body-scroll {
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-close {
+      border: none;
+      background: rgba(43, 36, 32, 0.08);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--ink-primary);
+    }
+    .modal-close:hover { background: rgba(43, 36, 32, 0.18); }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(15, 12, 10, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 90vw;
+      max-height: 76vh;
+      border-radius: 10px;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.5);
+      object-fit: contain;
+    }
+    .lightbox-controls {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    /* Admin Modal Styles */
+    .admin-modal {
+      background: var(--bg-card);
+      width: 100%;
+      max-width: 920px;
+      max-height: 90vh;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+    }
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 12px 20px;
+      background: #F6F0E7;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .admin-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .admin-tab.active {
+      background: #fff;
+      border-color: var(--border);
+      color: var(--accent-dark);
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-panel { display: none; padding: 22px; overflow-y: auto; flex: 1; }
+    .admin-panel.active { display: block; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .form-field { display: flex; flex-direction: column; gap: 5px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-field label { font-size: 12px; font-weight: 600; color: var(--ink-secondary); }
+    .form-field input, .form-field textarea, .form-field select {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      background: #fff;
+      color: var(--ink-primary);
+    }
+    .form-field textarea { min-height: 130px; resize: vertical; line-height: 1.6; }
+    .drop-zone {
+      border: 2px dashed #D2BFA9;
+      border-radius: 14px;
+      padding: 28px 20px;
+      text-align: center;
+      background: var(--bg-paper);
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 16px;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .notice-box {
+      background: var(--sage-soft);
+      border: 1px solid #C6DBCE;
+      color: #2B4C3B;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+    .export-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      background: var(--bg-paper);
+    }
+    .ep-edit-row {
+      display: grid;
+      grid-template-columns: 140px 1fr 120px;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #2B2420;
+      color: #FAF6F0;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 400;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 32px 20px 44px;
+      color: var(--ink-muted);
+      font-size: 12.5px;
+      border-top: 1px solid var(--border);
+      background: rgba(244, 236, 225, 0.55);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-book { padding: 28px 22px; }
+      .flip-spread { grid-template-columns: 1fr; }
+      .spread-left { border-right: none; border-bottom: 1px solid var(--border); padding: 22px; }
+      .spread-right { padding: 24px 22px; }
+      .insights-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .ep-edit-row { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .topbar, .filter-bar, .ep-video-btn, .admin-trigger, footer { display: none !important; }
+      .story-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="switchView('magazine')">
+        <div class="brand-icon">感</div>
+        <div class="brand-text">
+          <strong id="navTitle">2026 감사릴레이 스토리북</strong>
+          <span id="navOrg">대성에너지(주) 노사 공동 캠페인</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="스토리북 보기 모드">
+        <button class="nav-tab active" data-view="magazine" onclick="switchView('magazine')">📖 회차별 스토리북</button>
+        <button class="nav-tab" data-view="flipbook" onclick="switchView('flipbook')">📘 한 장씩 넘겨보기</button>
+        <button class="nav-tab" data-view="videos" onclick="switchView('videos')">🎬 축하 영상관</button>
+        <button class="nav-tab" data-view="insights" onclick="switchView('insights')">🌿 릴레이 여정·통계</button>
+      </nav>
+
+      <button id="adminTriggerBtn" class="admin-trigger" onclick="openAdminModal()" title="스토리 추가·엑셀 업데이트·사진/동영상 연결">
+        ⚙️ 관리 / 업데이트
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Book Cover -->
+  <section class="hero">
+    <div class="hero-book">
+      <div class="hero-inner">
+        <div>
+          <div class="hero-kicker">✨ 2026 ONLINE GRATITUDE STORYBOOK</div>
+          <h1 class="hero-title" id="heroTitle">2026 감사릴레이 온라인 스토리북</h1>
+          <p class="hero-subtitle" id="heroSubtitle">
+            매주 익명의 진심으로 이어온 고마움의 기록.<br />
+            함께 웃고 힘이 되어준 동료들의 소중한 메시지와 사진, 그리고 축하 영상을 한 권의 책에 담았습니다.
+          </p>
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="switchView('flipbook')">📘 첫 페이지부터 넘겨보기</button>
+            <button class="btn-ghost-light" onclick="switchView('videos')">🎬 4인 축하 영상 보기</button>
+          </div>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">누적 감사 메시지</div>
+              <div class="stat-value"><span id="statTotal">0</span><small> 편</small></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">진행 주차 · 회차</div>
+              <div class="stat-value"><span id="statWeeks">0</span><small>주 · </small><span id="statEps">0</span><small>회</small></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">함께한 부서</div>
+              <div class="stat-value"><span id="statDepts">0</span><small> 개 팀</small></div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">추억 사진 슬롯</div>
+              <div class="stat-value"><span id="statPhotos">0</span><small> 장</small></div>
+            </div>
+          </div>
+          <div class="goal-wrap">
+            <div class="goal-head">
+              <span>연말 목표(<span id="goalTarget">70</span>명) 달성 현황</span>
+              <strong id="goalPct">0%</strong>
+            </div>
+            <div class="goal-bar"><div class="goal-fill" id="goalFill" style="width: 0%;"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Area -->
+  <main class="main">
+    <!-- VIEW 1: 회차별 스토리북 (Magazine View) -->
+    <section id="view-magazine" class="view-section active">
+      <div class="filter-bar">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="이름, 부서, 메시지 키워드 검색 (예: 배려, 미소, 안전팀)..." oninput="renderMagazine()" />
+        </div>
+        <select id="deptFilter" class="filter-select" onchange="renderMagazine()">
+          <option value="">전체 부서</option>
+        </select>
+        <select id="epFilter" class="filter-select" onchange="renderMagazine()">
+          <option value="">전체 회차</option>
+        </select>
+        <select id="sortOrder" class="filter-select" onchange="renderMagazine()">
+          <option value="desc">최신 회차순</option>
+          <option value="asc">1회차부터 순서대로</option>
+        </select>
+        <button class="btn-reset" onclick="resetFilters()">초기화</button>
+        <span class="result-pill" id="resultCount"></span>
+      </div>
+
+      <div id="magazineContainer"></div>
+    </section>
+
+    <!-- VIEW 2: 한 장씩 넘겨보기 (Flipbook View) -->
+    <section id="view-flipbook" class="view-section">
+      <div class="flip-shell">
+        <div class="flip-toolbar">
+          <div class="flip-nav-group">
+            <button class="flip-btn" id="flipPrevBtn" onclick="flipStep(-1)">← 이전 이야기</button>
+            <button class="flip-btn" id="flipNextBtn" onclick="flipStep(1)">다음 이야기 →</button>
+          </div>
+          <div class="flip-nav-group">
+            <select id="flipJumpSelect" class="filter-select" onchange="flipJump(this.value)"></select>
+            <span id="flipPageInfo" style="font-size:13px; color:var(--ink-secondary); font-weight:600;"></span>
+          </div>
+        </div>
+        <div id="flipSpreadBody" class="flip-spread"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: 축하 영상관 (Video Archive) -->
+    <section id="view-videos" class="view-section">
+      <div style="margin-bottom: 18px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="font-family:var(--font-serif); font-size:24px;">🎬 2주 단위 축하 영상관</h2>
+          <p style="font-size:13.5px; color:var(--ink-secondary); margin-top:4px;">회차별 주인공 4명(1회차 6명)의 사진과 메시지로 제작한 축하 동영상을 모아 감상할 수 있습니다.</p>
+        </div>
+      </div>
+      <div id="videoGridContainer" class="video-grid"></div>
+    </section>
+
+    <!-- VIEW 4: 릴레이 여정 & 통계 -->
+    <section id="view-insights" class="view-section">
+      <div class="insights-grid">
+        <div class="insight-card">
+          <h3 class="insight-title">📅 월별 감사 릴레이 발자취</h3>
+          <p class="insight-sub">5월부터 연말까지 매주 끊이지 않고 이어진 감사의 기록입니다.</p>
+          <div id="monthlyChart"></div>
+        </div>
+        <div class="insight-card">
+          <h3 class="insight-title">💬 감사 메시지 속 따뜻한 키워드</h3>
+          <p class="insight-sub">키워드를 클릭하면 해당 단어가 담긴 스토리들을 바로 볼 수 있습니다.</p>
+          <div id="keywordCloud" class="keyword-cloud"></div>
+        </div>
+        <div class="insight-card full">
+          <h3 class="insight-title">🏢 부서별 감사 주인공 현황</h3>
+          <p class="insight-sub">부서를 클릭하면 해당 부서 동료들의 감사 스토리로 바로 이동합니다. (익명성 보호를 위해 보낸 직원 정보는 공개하지 않습니다.)</p>
+          <div id="deptChart" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 4px 24px;"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Story Detail Book Modal -->
+  <div id="storyModal" class="modal-backdrop" onclick="if(event.target===this) closeStoryModal()">
+    <div class="modal-book">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="flip-btn" id="modalPrevBtn" onclick="navigateModal(-1)">← 이전</button>
+          <button class="flip-btn" id="modalNextBtn" onclick="navigateModal(1)">다음 →</button>
+          <span id="modalTitleInfo" style="font-size:13px; color:var(--ink-secondary); font-weight:600; margin-left:6px;"></span>
+        </div>
+        <button class="modal-close" onclick="closeStoryModal()" aria-label="닫기">×</button>
+      </div>
+      <div class="modal-body-scroll">
+        <div id="modalSpreadBody" class="flip-spread"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Video Player Modal -->
+  <div id="videoModal" class="modal-backdrop" onclick="if(event.target===this) closeVideoModal()">
+    <div class="modal-book" style="max-width: 860px;">
+      <div class="modal-head">
+        <strong id="videoModalTitle" style="font-family:var(--font-serif); font-size:16px;">축하 영상</strong>
+        <button class="modal-close" onclick="closeVideoModal()" aria-label="닫기">×</button>
+      </div>
+      <div id="videoModalBody" style="padding: 24px; background:#1B1613; color:#FAF6F0;"></div>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox -->
+  <div id="lightbox" class="lightbox" onclick="if(event.target===this) closeLightbox()">
+    <img id="lightboxImg" src="" alt="확대 사진" />
+    <div class="lightbox-controls">
+      <button class="flip-btn" onclick="stepLightbox(-1)">← 이전 사진</button>
+      <span id="lightboxCaption"></span>
+      <button class="flip-btn" onclick="stepLightbox(1)">다음 사진 →</button>
+      <button class="flip-btn" onclick="closeLightbox()">닫기</button>
+    </div>
+  </div>
+
+  <!-- HR Admin / Update Modal -->
+  <div id="adminModal" class="modal-backdrop" onclick="if(event.target===this) closeAdminModal()">
+    <div class="admin-modal">
+      <div class="modal-head">
+        <strong style="font-family:var(--font-serif); font-size:17px;">⚙️ 스토리북 관리 및 연말 업데이트 센터</strong>
+        <button class="modal-close" onclick="closeAdminModal()">×</button>
+      </div>
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-atab="excel" onclick="switchAdminTab('excel')">📊 엑셀 일괄 업데이트</button>
+        <button class="admin-tab" data-atab="story" onclick="switchAdminTab('story')">➕ 스토리 추가/수정 & 사진</button>
+        <button class="admin-tab" data-atab="video" onclick="switchAdminTab('video')">🎬 회차별 동영상 연결</button>
+        <button class="admin-tab" data-atab="export" onclick="switchAdminTab('export')">💾 저장 및 배포본 내보내기</button>
+      </div>
+
+      <!-- Admin Tab 1: Excel Upload -->
+      <div id="atab-excel" class="admin-panel active">
+        <div class="notice-box">
+          <strong>🔒 익명성 자동 보호 기능 적용됨</strong><br />
+          연말까지 <code>2026년 감사메시지 모음.xlsx</code>에 새 주차(32주차~)를 추가하신 뒤 아래에 올려주시면,
+          <strong>보낸직원 열은 자동으로 제외</strong>되고 <code>&lt;삭제&gt;...&lt;삭제&gt;</code> 표기도 자동 정리됩니다.
+          기존 순번에 연결해 둔 사진·동영상 주소는 그대로 유지됩니다!
+        </div>
+        <div id="excelDropZone" class="drop-zone" onclick="document.getElementById('excelFileInput').click()">
+          <div style="font-size:32px; margin-bottom:8px;">📄</div>
+          <strong>최신 감사메시지 엑셀 파일(.xlsx)을 클릭하거나 끌어다 놓으세요</strong>
+          <p style="font-size:12.5px; color:var(--ink-muted); margin-top:6px;">
+            필수 컬럼: 순번, 주차, 공지일, 발송일, 받은직원, 감사메시지 내용
+          </p>
+          <input type="file" id="excelFileInput" accept=".xlsx,.xls" style="display:none" onchange="handleExcelUpload(event)" />
+        </div>
+        <div id="excelUploadLog" style="font-size:13px; color:var(--ink-secondary);"></div>
+      </div>
+
+      <!-- Admin Tab 2: Add / Edit Story & 4 Photos -->
+      <div id="atab-story" class="admin-panel">
+        <div style="display:flex; gap:10px; align-items:center; margin-bottom:16px; flex-wrap:wrap;">
+          <select id="editStorySelect" class="filter-select" style="flex:1;" onchange="loadStoryIntoForm(this.value)">
+            <option value="NEW">➕ 새 감사 스토리 추가 (다음 순번 자동 생성)</option>
+          </select>
+          <button class="btn-reset" onclick="resetStoryForm()">새로 작성</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label>순번</label>
+            <input type="number" id="fSeq" min="1" />
+          </div>
+          <div class="form-field">
+            <label>주차</label>
+            <input type="number" id="fWeek" min="1" />
+          </div>
+          <div class="form-field">
+            <label>회차 (축하 동영상 그룹)</label>
+            <select id="fEpisode"></select>
+          </div>
+          <div class="form-field">
+            <label>발송일 (YYYY-MM-DD)</label>
+            <input type="date" id="fSentDate" />
+          </div>
+          <div class="form-field">
+            <label>받은직원 소속팀</label>
+            <input type="text" id="fDept" placeholder="예: HR팀" />
+          </div>
+          <div class="form-field">
+            <label>받은직원 성명 및 직급</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="fName" placeholder="홍길동" style="flex:1;" />
+              <input type="text" id="fRank" placeholder="대리" style="width:90px;" />
+            </div>
+          </div>
+          <div class="form-field full">
+            <label>감사메시지 내용 (익명 보장을 위해 보낸 사람 이름은 입력하지 마세요)</label>
+            <textarea id="fMessage" placeholder="따뜻한 감사메시지 내용을 입력하세요..."></textarea>
+          </div>
+          <div class="form-field">
+            <label>사진 1 경로 또는 URL</label>
+            <input type="text" id="fPhoto1" placeholder="media/photos/63_1.jpg" />
+          </div>
+          <div class="form-field">
+            <label>사진 2 경로 또는 URL</label>
+            <input type="text" id="fPhoto2" placeholder="media/photos/63_2.jpg" />
+          </div>
+          <div class="form-field">
+            <label>사진 3 경로 또는 URL</label>
+            <input type="text" id="fPhoto3" placeholder="media/photos/63_3.jpg" />
+          </div>
+          <div class="form-field">
+            <label>사진 4 경로 또는 URL</label>
+            <input type="text" id="fPhoto4" placeholder="media/photos/63_4.jpg" />
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button id="deleteStoryBtn" class="btn-reset" style="color:#B03A2E; border-color:#E6B0AA; display:none;" onclick="deleteCurrentStory()">삭제</button>
+          <button class="btn-primary" onclick="saveStoryForm()">💾 스토리 저장하기</button>
+        </div>
+      </div>
+
+      <!-- Admin Tab 3: Episode Videos -->
+      <div id="atab-video" class="admin-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+          <p style="font-size:13px; color:var(--ink-secondary);">
+            각 회차의 동영상 파일 경로(<code>media/videos/ep01.mp4</code>) 또는 유튜브/사내 동영상 링크를 입력하세요.
+          </p>
+          <button class="btn-reset" onclick="addNewEpisode()">+ 새 회차 추가</button>
+        </div>
+        <div id="episodeEditList"></div>
+        <div style="margin-top:16px; text-align:right;">
+          <button class="btn-primary" onclick="saveEpisodesForm()">💾 동영상 설정 저장</button>
+        </div>
+      </div>
+
+      <!-- Admin Tab 4: Save & Export -->
+      <div id="atab-export" class="admin-panel">
+        <div class="export-card">
+          <h4 style="font-family:var(--font-serif); margin-bottom:6px;">1️⃣ 완성본 단일 HTML 파일로 저장 (가장 간편한 공유)</h4>
+          <p style="font-size:13px; color:var(--ink-secondary); margin-bottom:12px;">
+            지금까지 추가·수정한 모든 스토리와 사진·동영상 경로가 반영된 새 HTML 파일을 다운로드합니다.
+          </p>
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px; margin-bottom:12px; cursor:pointer;">
+            <input type="checkbox" id="exportHideAdmin" checked />
+            <span><strong>직원 공개용으로 내보내기</strong> (상단 '관리/업데이트' 버튼 숨김 · 담당자는 <code>Ctrl+Shift+A</code>로 언제든 다시 열 수 있음)</span>
+          </label>
+          <button class="btn-primary" onclick="exportStandaloneHtml()">📥 완성본 HTML 다운로드</button>
+        </div>
+
+        <div class="export-card">
+          <h4 style="font-family:var(--font-serif); margin-bottom:6px;">2️⃣ 웹 호스팅 패키지용 <code>data.js</code> 저장 (GitHub Pages · 사내 웹서버용)</h4>
+          <p style="font-size:13px; color:var(--ink-secondary); margin-bottom:12px;">
+            폴더 패키지의 <code>data.js</code> 파일만 교체하면 전체 사이트가 즉시 업데이트됩니다.
+          </p>
+          <button class="flip-btn" onclick="exportDataJs()">📥 data.js 다운로드</button>
+          <button class="flip-btn" onclick="exportJsonBackup()" style="margin-left:6px;">📦 JSON 백업</button>
+        </div>
+
+        <div class="export-card" style="background:#FFF8F6; border-color:#EBD2C9;">
+          <h4 style="font-family:var(--font-serif); margin-bottom:6px;">⚙️ 캠페인 기본 정보 및 브라우저 임시저장 관리</h4>
+          <div class="form-grid" style="margin-top:10px;">
+            <div class="form-field">
+              <label>스토리북 제목</label>
+              <input type="text" id="metaTitleInput" />
+            </div>
+            <div class="form-field">
+              <label>연말 목표 인원(명)</label>
+              <input type="number" id="metaTargetInput" min="10" max="500" />
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="flip-btn" onclick="saveMetaSettings()">기본 정보 저장</button>
+            <button class="btn-reset" onclick="resetToDefaultData()">🔄 초기 엑셀 데이터(62명)로 복원</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p><strong id="footerOrg">대성에너지(주) · 노사 공동 감사릴레이 캠페인</strong></p>
+    <p style="margin-top:4px;">본 온라인 스토리북은 동료 간의 익명 감사릴레이 기록을 소중히 보관하기 위해 제작되었습니다.</p>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- DATA_SCRIPT_ANCHOR -->
+  <script id="embedded-storybook-data">
+window.STORYBOOK_DATA = {
+  "meta": {
+    "title": "2026 감사릴레이 온라인 스토리북",
+    "subtitle": "서로의 마음을 잇는 따뜻한 기록 · 당신이 있어 든든한 우리",
+    "organization": "대성에너지(주) · 노사 공동 감사릴레이 캠페인",
+    "targetCount": 70,
+    "year": 2026,
+    "lastUpdated": "2026-12-04",
+    "hideAdminButton": false
+  },
+  "episodes": [
+    {
+      "id": "ep01",
+      "number": 1,
+      "title": "제1회 감사 축하 영상",
+      "noticeDate": "2026-05-26",
+      "weekRange": "1~3주차",
+      "videoUrl": "media/videos/ep01.mp4",
+      "videoNote": ""
+    },
+    {
+      "id": "ep02",
+      "number": 2,
+      "title": "제2회 감사 축하 영상",
+      "noticeDate": "2026-06-16",
+      "weekRange": "4~5주차",
+      "videoUrl": "media/videos/ep02.mp4",
+      "videoNote": ""
+    },
+    {
+      "id": "ep03",
+      "number": 3,
+      "title": "제3회 감사 축하 영상",
+      "noticeDate": "2026-06-30",
+      "weekRange": "6~7주차",
+      "videoUrl": "media/videos/ep03.mp4",
+      "videoNote": ""
+    },
+    {
+      "id": "ep04",
+      "number": 4,
+      "title": "제4회 감사 축하 영상",
+      "noticeDate": "2026-07-15",
+      "weekRange": "8~9주차",
+      "videoUrl": "media/videos/ep04.mp4",
+      "videoNote": ""
+    },
+    {
+      "id": "ep05",
+      "number": 5,
+      "title": "제5회 감사 축하 영상",
+      "noticeDate": "2026-07-29",
+      "weekRange": "10~11주차",
+      "videoUrl": "media/videos/ep05.mp4",
+      "videoNote": ""
+    },
+    {
+      "id": "ep06",
+      "number": 6,
+      "title": "제6회 감사 축하 영상",
+      "noticeDate": "2026-08-12",
+      "weekRange": "12~13주차",
+      "videoUrl": "media/videos/ep06.mp4",
+      "videoNote": ""
+    },
+    {
+      "id": "ep07",
+      "number": 7,
+      "title": "제7회 감사 축하 영상",
+      "noticeDate": "2026-08-24",
+      "weekRange": "14~15주차",
+      "videoUrl": "media/videos/ep07.mp4",
+      "videoNote": ""
+    },
+    {
+      "id": "ep08",
+      "number": 8,
+      "title": "제8회 감사 축하 영상",
+      "noticeDate": "2026-09-09",
+      "weekRange": "16~17주차",
+      "videoUrl": "media/videos/ep08.mp4",
+      "videoNote": ""
+    },
+    {
+      "id": "ep09",
+      "number": 9,
+      "title": "제9회 감사 축하 영상",
+      "noticeDate": "2026-09-21",
+      "weekRange": "18~19주차",
+      "videoUrl": "media/videos/ep09.mp4",
+      "videoNote": ""
+    },
+    {
+      "id": "ep10",
+      "number": 10,
+      "title": "제10회 감사 축하 영상",
+      "noticeDate": "2026-10-07",
+      "weekRange": "20~21주차",
+      "videoUrl": "media/videos/ep10.mp4",
+      "videoNote": ""
+    },
+    {
+      "id": "ep11",
+      "number": 11,
+      "title": "제11회 감사 축하 영상",
+      "noticeDate": "2026-10-21",
+      "weekRange": "22~23주차",
+      "videoUrl": "media/videos/ep11.mp4",
+      "videoNote": ""
+    },
+    {
+      "id": "ep12",
+      "number": 12,
+      "title": "제12회 감사 축하 영상",
+      "noticeDate": "2026-11-04",
+      "weekRange": "24~25주차",
+      "videoUrl": "media/videos/ep12.mp4",
+      "videoNote": ""
+    },
+    {
+      "id": "ep13",
+      "number": 13,
+      "title": "제13회 감사 축하 영상",
+      "noticeDate": "2026-11-11",
+      "weekRange": "26~27주차",
+      "videoUrl": "media/videos/ep13.mp4",
+      "videoNote": ""
+    },
+    {
+      "id": "ep14",
+      "number": 14,
+      "title": "제14회 감사 축하 영상",
+      "noticeDate": "2026-12-02",
+      "weekRange": "28~29주차",
+      "videoUrl": "media/videos/ep14.mp4",
+      "videoNote": ""
+    },
+    {
+      "id": "ep15",
+      "number": 15,
+      "title": "제15회 감사 축하 영상",
+      "noticeDate": "공지 예정",
+      "weekRange": "30~31주차",
+      "videoUrl": "media/videos/ep15.mp4",
+      "videoNote": ""
+    }
+  ],
+  "stories": [
+    {
+      "id": 1,
+      "week": 1,
+      "episodeId": "ep01",
+      "noticeDate": "2026-05-26",
+      "sentDate": "2026-05-11",
+      "department": "경영정보팀",
+      "name": "최도현",
+      "rank": "대리",
+      "fullName": "경영정보팀 최도현 대리",
+      "repeatCount": 1,
+      "message": "최도현 대리님께,\n시스템 고도화 작업으로 한창 바쁘신 와중에도 늘 밝은 미소로 함께해주셔서 감사합니다.\n2025년부터 이어진 긴 여정 동안, 여러 계열사의 목소리를 하나로 모으는 과정이 결코 쉽지 않았을 텐데 대리님이 계셔서 든든했습니다. 기술적인 간극을 메우기 위해 적극적으로 합의점을 찾아주시고, 팀의 어려움까지 세심하게 살펴주신 덕분에 큰 도움을 받았습니다.\n쉽지 않은 상황에서도 중심을 잃지 않고 프로페셔널한 매너로 업무를 대하시는 모습은 동료로서 참 본받고 싶습니다. \"항상 웃으며 업무에 임하는\" 대리님에 대한 좋은 기억을 제게 남겨주셔서 감사해요.\n앞으로 남은 과정도 대리님과 함께라면 기분 좋게 마무리할 수 있을 것 같습니다. 늘 응원하겠습니다!",
+      "excerpt": "시스템 고도화 작업으로 한창 바쁘신 와중에도 늘 밝은 미소로 함께해주셔서 감사합니다.",
+      "photos": [
+        "media/photos/01_1.jpg",
+        "media/photos/01_2.jpg",
+        "media/photos/01_3.jpg",
+        "media/photos/01_4.jpg"
+      ]
+    },
+    {
+      "id": 2,
+      "week": 1,
+      "episodeId": "ep01",
+      "noticeDate": "2026-05-26",
+      "sentDate": "2026-05-11",
+      "department": "경산안전팀",
+      "name": "안민기",
+      "rank": "과장",
+      "fullName": "경산안전팀 안민기 과장",
+      "repeatCount": 1,
+      "message": "안민기 과장님께,\n안민기과장께서는 노사협의나 산보위의 공식적인 위치에 계신 것은 아니지만, 언제나 동료들의 목소리에 귀 기울이고 고충을 세심하게 수렴하여 회사에 잘 전달해 주시는 든든한 가교 역할을 해주셨습니다.\n경산안전팀의 동료들을 위해 보여주신 따뜻한 배려와 책임감 있는 태도는 모두에게 큰 힘이 되었고, 조직이 더 건강하고 신뢰받는 방향으로 나아가는 데 중요한 밑거름이 되었습니다.\n늘 감사드립니다.",
+      "excerpt": "안민기과장께서는 노사협의나 산보위의 공식적인 위치에 계신 것은 아니지만, 언제나 동료들의 목소리에 귀 기울이고 고충을 세심하게 수렴하여 회사에…",
+      "photos": [
+        "media/photos/02_1.jpg",
+        "media/photos/02_2.jpg",
+        "media/photos/02_3.jpg",
+        "media/photos/02_4.jpg"
+      ]
+    },
+    {
+      "id": 3,
+      "week": 2,
+      "episodeId": "ep01",
+      "noticeDate": "2026-05-26",
+      "sentDate": "2026-05-18",
+      "department": "HR팀",
+      "name": "정재훈",
+      "rank": "대리",
+      "fullName": "HR팀 정재훈 대리",
+      "repeatCount": 2,
+      "message": "정재훈 대리님께\n회사 동료들의 업무적인 측면에서도 평소 많은 도움을 주시고, 개인적으로는 헬스 트레이닝으로 많은 도움을 받아 이렇게 감사 인사를 드립니다.\n어렵고 복잡한 인사 업무 속에서 많이 바쁘실텐데, 회사 직원분들이 업무적으로 많은 문의를 드려도 전문적인 지식과 성실함을 바탕으로 문제들을 잘 해결해주시는 것이 같은 회사 직원으로써 참 든든한 것 같습니다.  HR팀과 업무 협의를 할 때는 회사의 발전을 위해 고민하시고 제도 및 업무 방식의 발전을 먼저 많이 고민해주셔서 감사했습니다. 개인적으로는 헬스를 잘 모를 때 퇴근 후 시간을 내서 알려주시고 함께 닭갈비 철판볶음밥을 먹으며 단백질 섭취도 했던 것이 기억에 남습니다. 저 말고도 헬스 동호회 내에서도 다른 직원 분들의 건강 증진을 위해서 헬스 코치(?)로 많이 도와주셔서 감사드립니다.\n바쁜 회사 업무 속에 계시지만 커피 한 잔의 여유도 가지시면서 재훈 대리님 본인 건강도 잘 챙겨가며 일하시기를 바라며, 앞으로도 회사 업무 잘 해나가시기를 응원드립니다. 감사합니다.",
+      "excerpt": "회사 동료들의 업무적인 측면에서도 평소 많은 도움을 주시고, 개인적으로는 헬스 트레이닝으로 많은 도움을 받아 이렇게 감사 인사를 드립니다.",
+      "photos": [
+        "media/photos/03_1.jpg",
+        "media/photos/03_2.jpg",
+        "media/photos/03_3.jpg",
+        "media/photos/03_4.jpg"
+      ]
+    },
+    {
+      "id": 4,
+      "week": 2,
+      "episodeId": "ep01",
+      "noticeDate": "2026-05-26",
+      "sentDate": "2026-05-18",
+      "department": "공급기획팀",
+      "name": "김영헌",
+      "rank": "과장",
+      "fullName": "공급기획팀 김영헌 과장",
+      "repeatCount": 2,
+      "message": "김영헌 과장님, 안녕하세요.\n지난 17년 전 중부지사에서 처음 함께 근무하던 시기에, 개인적인 가정사로 인해 업무에 집중하지 못하고 힘든 시간을 보낸 적이 있었습니다.\n그때 과장님께서 제 입장을 이해해 주시고 배려해 주신 덕분에 수검업무도 큰 문제 없이 잘 마무리할 수 있었습니다.\n당시 과장님의 따뜻한 배려와 공감은 지금까지도 제 마음에 깊이 남아 있습니다.\n상대방을 이해하고 먼저 배려하는 과장님 같은 동료가 있기에 회사도 더 좋은 방향으로 발전한다고 생각합니다.\n오랜 시간이 지나도 잊지 못할 도움에 다시 한번 감사드리며, 앞으로도 늘 건강하시고 좋은 일만 가득하시길 바랍니다.\n감사합니다.",
+      "excerpt": "지난 17년 전 중부지사에서 처음 함께 근무하던 시기에, 개인적인 가정사로 인해 업무에 집중하지 못하고 힘든 시간을 보낸 적이 있었습니다.",
+      "photos": [
+        "media/photos/04_1.jpg",
+        "media/photos/04_2.jpg",
+        "media/photos/04_3.jpg",
+        "media/photos/04_4.jpg"
+      ]
+    },
+    {
+      "id": 5,
+      "week": 3,
+      "episodeId": "ep01",
+      "noticeDate": "2026-05-26",
+      "sentDate": "2026-05-22",
+      "department": "지속성장실",
+      "name": "조화정",
+      "rank": "과장",
+      "fullName": "지속성장실 조화정 과장",
+      "repeatCount": 2,
+      "message": "조화정 과장님, 안녕하십니까!\n작년과 올해, 한창 업무가 몰려 눈코 뜰 새 없이 바쁘고 몸도 마음도 지쳐있던 때가 생각납니다. 소속된 팀과 업무가 전혀 다름에도 불구하고, 먼저 찾아오셔서 \"혹시 도와줄 일은 없는지\" 물으시며 기꺼이 도움의 손길을 내밀어 주셨던 그 따뜻한 배려에 늦게나마 깊은 감사의 마음을 전하고 싶어 이렇게 글을 적습니다.\n그리고 숨 가쁘게 돌아가던 업무가 조금 정리가 돼 한숨 돌릴 수 있었을 때쯤, 먼저 맛있는 점심을 사주시며 \"그동안 고생 많았다\"라고 다독여 주셨던 기억이 아직도 제게는 생생하게 남아있습니다. 단순히 말로만 건네는 위로가 아니라, 직접 귀중한 시간과 정성을 내어 챙겨주신 그 마음이 제게는 무척이나 특별하고 뭉클하게 다가왔습니다.\n돌이켜보면 과장님께서 보내주신 그 진심 어린 응원과 온기가, 제가 그 힘들었던 시기를 묵묵히 견뎌낼 수 있었던 가장 큰 원동력이었습니다.\n저 역시 이 감사한 마음을 잊지 않고, 주변에 좋은 에너지를 나누는 사람이 되도록 노력하겠습니다. 앞으로도 과장님의 하루하루에 늘 건강과 행복이 가득하시기를 진심으로 바랍니다. 다시 한번 깊이 감사드립니다.",
+      "excerpt": "작년과 올해, 한창 업무가 몰려 눈코 뜰 새 없이 바쁘고 몸도 마음도 지쳐있던 때가 생각납니다.",
+      "photos": [
+        "media/photos/05_1.jpg",
+        "media/photos/05_2.jpg",
+        "media/photos/05_3.jpg",
+        "media/photos/05_4.jpg"
+      ]
+    },
+    {
+      "id": 6,
+      "week": 3,
+      "episodeId": "ep01",
+      "noticeDate": "2026-05-26",
+      "sentDate": "2026-05-22",
+      "department": "CS빌링팀",
+      "name": "윤경화",
+      "rank": "과장",
+      "fullName": "CS빌링팀 윤경화 과장",
+      "repeatCount": 1,
+      "message": "고마운 윤경화과장님, 안녕하세요.\n제가 공급기획팀이라는 곳에 와서 업무 파악이 안돼서 많이 해메고 이었을 때 그나마 과장님께서 이것 저것 문서도 챙겨주시고, 업무 히스토리도 알려주셔서 빨리 적응할수 있었습니다.\n그리고, 매사에 업무 하나 하나 처음부터 끝까지 꼼꼼히 챙기시는 모습을 볼때면 존경스러울때가 많았습니다.\n그런 과장님께서 부서 이동이 되어 지금은 다른 곳에 계시지만, 그때 과장님께서 보여준 모습들이 저에게는 너무 좋은 에너지로 남아있답니다.\n아무쪼록, 항상 건강하시고 웃음과 행복이 함께하기를 기원드립니다.",
+      "excerpt": "제가 공급기획팀이라는 곳에 와서 업무 파악이 안돼서 많이 해메고 이었을 때 그나마 과장님께서 이것 저것 문서도 챙겨주시고, 업무 히스토리도 알…",
+      "photos": [
+        "media/photos/06_1.jpg",
+        "media/photos/06_2.jpg",
+        "media/photos/06_3.jpg",
+        "media/photos/06_4.jpg"
+      ]
+    },
+    {
+      "id": 7,
+      "week": 4,
+      "episodeId": "ep02",
+      "noticeDate": "2026-06-16",
+      "sentDate": "2026-05-29",
+      "department": "종합상황팀",
+      "name": "강모현",
+      "rank": "사원",
+      "fullName": "종합상황팀 강모현 사원",
+      "repeatCount": 1,
+      "message": "강모현 사원님, 안녕하세요\n항상 밝게 인사해주시고, 반짝이는 아이디어로 업무를 꼼꼼하게 챙기는 모습을 보며 늘 좋은 에너지를 받았습니다.\n바쁜 업무 속에서도 긍정적인 분위기를 만들어주는 모습 덕분에 함께 일하는 시간이 더 즐겁고 든든하게 느껴졌습니다.\n늘 주변 사람들을 즐겁게 만들어주는 모현씨의 리액션과 응원이 함께 일하는 분들에게 큰 힘이 되고 있다고 생각합니다.\n그리고 4월의 결혼도 진심으로 축하합니다. 지금처럼 밝고 따뜻한 마음으로 행복한 가정을 만들어가시길 바랍니다.\n앞으로 회사 생활이나 인생을 살아갈 때 힘들고 어려운 순간들이 찾아오더라도, 지금처럼 긍정적인 마음과 밝은 에너지로 지치지 않고 잘 이겨내시길 진심으로 응원합니다.\n항상 건강하시고, 좋은 일들만 가득하시길 바랍니다. 감사합니다.",
+      "excerpt": "항상 밝게 인사해주시고, 반짝이는 아이디어로 업무를 꼼꼼하게 챙기는 모습을 보며 늘 좋은 에너지를 받았습니다.",
+      "photos": [
+        "media/photos/07_1.jpg",
+        "media/photos/07_2.jpg",
+        "media/photos/07_3.jpg",
+        "media/photos/07_4.jpg"
+      ]
+    },
+    {
+      "id": 8,
+      "week": 4,
+      "episodeId": "ep02",
+      "noticeDate": "2026-06-16",
+      "sentDate": "2026-05-29",
+      "department": "공무팀",
+      "name": "박성아",
+      "rank": "대리",
+      "fullName": "공무팀 박성아 대리",
+      "repeatCount": 1,
+      "message": "박성아 대리님, 안녕하세요.\n몇 해동안 제가 여러 가지 난관에 부딪혀 한계점에 다다랐을 때가 있었습니다.\n곁에서 누구보다 치열하게 함께 고민해주며, 제가 놓치고 있던 부분들을 세심하게 짚어주시고 방향성을 잡아주셨던 모습이 생생하게 기억납니다.\n제가 업무적으로 심리적인 압박감을 느낄 때마다, 묵묵히 곁에서 긍정적인 에너지를 불어넣어 주신 덕분에 저는 다시금 책임감을 느끼고 제 자리를 지킬 수 있었습니다.\n박성아 대리님 덕분에 지금도 즐거운 마음으로 회사를 다니고 있습니다.\n늘 지금처럼 멋진 모습으로 회사 내에서 중심을 잡아주시는 든든한 동료가 되어주세요!\n대리님께 항상 좋은 일만 가득하시길 응원합니다.\n감사합니다.",
+      "excerpt": "몇 해동안 제가 여러 가지 난관에 부딪혀 한계점에 다다랐을 때가 있었습니다.",
+      "photos": [
+        "media/photos/08_1.jpg",
+        "media/photos/08_2.jpg",
+        "media/photos/08_3.jpg",
+        "media/photos/08_4.jpg"
+      ]
+    },
+    {
+      "id": 9,
+      "week": 5,
+      "episodeId": "ep02",
+      "noticeDate": "2026-06-16",
+      "sentDate": "2026-06-04",
+      "department": "공급기획팀",
+      "name": "이동한",
+      "rank": "과장",
+      "fullName": "공급기획팀 이동한 과장",
+      "repeatCount": 1,
+      "message": "이동한 과장님, 안녕하세요!\n지사에서 본사로 처음 부서 이동을 했을 때, 모든 게 낯설고 서툴러서 적응 걱정이 많았는데 과장님께서 업무를 하나하나 친절하게 알려주시고\n옆에서 살뜰히 챙겨주신 덕분에 금방 적응할 수 있었습니다. 특히 속상한 일이 있을 때 츤데레처럼 툭 챙겨주시며 맛있는 식사와 함께\n따뜻한 위로를 건네주셨던 순간들이 기억에 많이 남습니다.\n비록 지금은 서로 다른 부서에서 일하고 있지만, 당시 과장님께 받은 따뜻한 내리사랑을 기억하며\n저도 나중에 새로 오는 후배들에게 과장님 같은 든든한 선배가 되어야겠다고 다짐하게 되었습니다.\n늘 겉은 무뚝뚝하셔도 속정 깊게 챙겨주셔서 진심으로 감사드립니다.\n과장님이 언제나 즐겁고 행복한 직장 생활을 이어가시기를 늘 응원하겠습니다. 항상 건강하세요!",
+      "excerpt": "지사에서 본사로 처음 부서 이동을 했을 때, 모든 게 낯설고 서툴러서 적응 걱정이 많았는데 과장님께서 업무를 하나하나 친절하게 알려주시고",
+      "photos": [
+        "media/photos/09_1.jpg",
+        "media/photos/09_2.jpg",
+        "media/photos/09_3.jpg",
+        "media/photos/09_4.jpg"
+      ]
+    },
+    {
+      "id": 10,
+      "week": 5,
+      "episodeId": "ep02",
+      "noticeDate": "2026-06-16",
+      "sentDate": "2026-06-04",
+      "department": "경산안전팀",
+      "name": "장병열",
+      "rank": "사원",
+      "fullName": "경산안전팀 장병열 사원",
+      "repeatCount": 1,
+      "message": "장병열 사원님, 안녕하세요.\n평소 업무로 연락드릴 때마다 늘 한결같이 따뜻하고 다정하게 맞이해 주셔서 감사드립니다.\n번거로우실 법한 질문에도 매번 내색 없이 자세히 안내해 주신 덕분에,\n업무 진행하는 데 정말 많은 도움이 되었습니다.\n매번 전화를 끊고 나면 감사함과 동시에 기분 좋은 에너지를 얻곤 합니다^^\n보이지 않는 곳에서 항상 감사해하고, 또 응원하는 동료가 있다는걸 꼭 알려드리고 싶었습니다.\n요즘 날씨가 부쩍 많이 더워지는데 건강 잘 챙기시고, 하시는 모든일도 잘 풀리시길 바랍니다.\n항상 감사드립니다.",
+      "excerpt": "평소 업무로 연락드릴 때마다 늘 한결같이 따뜻하고 다정하게 맞이해 주셔서 감사드립니다.",
+      "photos": [
+        "media/photos/10_1.jpg",
+        "media/photos/10_2.jpg",
+        "media/photos/10_3.jpg",
+        "media/photos/10_4.jpg"
+      ]
+    },
+    {
+      "id": 11,
+      "week": 6,
+      "episodeId": "ep03",
+      "noticeDate": "2026-06-30",
+      "sentDate": "2026-06-12",
+      "department": "서부안전팀",
+      "name": "임기섭",
+      "rank": "차장",
+      "fullName": "서부안전팀 임기섭 차장",
+      "repeatCount": 1,
+      "message": "안녕하십니까, 임기섭 차장님.\n입사 후 부서 발령을 받아 차장님과 같은 조로 현장을 누비던 제가 어느덧 11년차가 되었습니다.\n아무것도 모르던 신입 시절, 저를 데리고 다니시며 실무의 기본기를 철저히 가르쳐 주신 점 진심으로 감사드립니다.\n직장 내 사수를 넘어 사회의 선배이자 형으로서, 업무 지식뿐만 아니라 사회생활의 지혜까지 아낌없이 조언해 주신 덕분에 조직에 무사히 적응할 수 있었습니다.\n당시 차장님과 동고동락하며 보냈던 5년의 경험이  제 실무 판단에 가장 든든한 밑천으로 작용하고 있습니다.\n비록 지금은 같은 업무를 수행하고 있지 않으나, 차장님께서 필요로 하신다면 언제든 달려가겠습니다.\n서부안전팀에서 항상 건승하시기를 기원합니다.",
+      "excerpt": "입사 후 부서 발령을 받아 차장님과 같은 조로 현장을 누비던 제가 어느덧 11년차가 되었습니다.",
+      "photos": [
+        "media/photos/11_1.jpg",
+        "media/photos/11_2.jpg",
+        "media/photos/11_3.jpg",
+        "media/photos/11_4.jpg"
+      ]
+    },
+    {
+      "id": 12,
+      "week": 6,
+      "episodeId": "ep03",
+      "noticeDate": "2026-06-30",
+      "sentDate": "2026-06-12",
+      "department": "종합상황팀",
+      "name": "김상한",
+      "rank": "대리",
+      "fullName": "종합상황팀 김상한 대리",
+      "repeatCount": 1,
+      "message": "김상한 대리님 안녕하세요.\n동료의 일을 자기 일처럼 여겨주시는 따뜻한 마음에 무한 감동을 얻게 되었습니다.\n어려운 일이 있을 때마다 먼저 손 내밀어 주시고, 늘 내 일처럼 곁을 지켜주시는 든든한 마음에 언제나 마음 깊이 감사드립니다.\n김상한 대리님의 따뜻한 마음씨 덕분에 힘든 업무 속에서도 늘 긍정적인 기운을 얻고 갑니다.\n언제나 건강 잘 챙기시길 바라며 늘 기분 좋은 일만 가득하시길 진심으로 응원합니다.",
+      "excerpt": "동료의 일을 자기 일처럼 여겨주시는 따뜻한 마음에 무한 감동을 얻게 되었습니다.",
+      "photos": [
+        "media/photos/12_1.jpg",
+        "media/photos/12_2.jpg",
+        "media/photos/12_3.jpg",
+        "media/photos/12_4.jpg"
+      ]
+    },
+    {
+      "id": 13,
+      "week": 7,
+      "episodeId": "ep03",
+      "noticeDate": "2026-06-30",
+      "sentDate": "2026-06-18",
+      "department": "북부안전팀",
+      "name": "이경오",
+      "rank": "차장",
+      "fullName": "북부안전팀 이경오 차장",
+      "repeatCount": 1,
+      "message": "이경오 차장님, 안녕하세요.\n감사 릴레이 캠페인을 계기로 이렇게 감사함을 전할까 합니다.\n벌써 제가 차장님을 안 지가 25년이 넘어가고 있습니다. 같은 부서에 있을 때나, 다른 부서에 있을 때도 항상 웃는 모습으로 다가와 주어서 좋았고, 제가 평상시 업무적으로 힘들 때 바쁜 일정 속에서도 늘 옆에서 업무 지혜를 아낌없이 조언해 주시고, 개인적인 일로 힘들 때도 역시 항상 친형같이 늘 옆에서 격려해 주신 덕분에 깊은 위로가 되어, 제가 이렇게 무사히 회사 생활을 잘할 수 있었던 것 같습니다. 알아가면 알아갈수록 단내음이 나는 그런 사람이 차장님입니다. 저 또한 차장님처럼 보이지 않는 곳에서 후배들에게 본받을 수 있는 그런 사람이 되겠습니다. 차장님 깊이 감사하고 있습니다. 조만간에 소주 한잔하시죠~~\n건강하시고, 늘 응원하겠습니다.",
+      "excerpt": "감사 릴레이 캠페인을 계기로 이렇게 감사함을 전할까 합니다.",
+      "photos": [
+        "media/photos/13_1.jpg",
+        "media/photos/13_2.jpg",
+        "media/photos/13_3.jpg",
+        "media/photos/13_4.jpg"
+      ]
+    },
+    {
+      "id": 14,
+      "week": 7,
+      "episodeId": "ep03",
+      "noticeDate": "2026-06-30",
+      "sentDate": "2026-06-18",
+      "department": "수성안전팀",
+      "name": "이희태",
+      "rank": "대리",
+      "fullName": "수성안전팀 이희태 대리",
+      "repeatCount": 1,
+      "message": "수성안전팀 이희태대리님 안녕하세요.\n처음 접하는 안전팀 업무에 많은 어려움이 있었지만, 내 일처럼 열심히 알려 주셔서 빠른 시간에 잘 적응할 수 있었습니다.\n늘 감사하게 생각하고, 제가 대리님에게서 배웠던 것을 후임들에게도 잘 전달해 주겠습니다.\n업무 시 안전을 항상 우선 하시길 바라며,\n늘 건강하고 행복하시길 바랍니다.",
+      "excerpt": "처음 접하는 안전팀 업무에 많은 어려움이 있었지만, 내 일처럼 열심히 알려 주셔서 빠른 시간에 잘 적응할 수 있었습니다.",
+      "photos": [
+        "media/photos/14_1.jpg",
+        "media/photos/14_2.jpg",
+        "media/photos/14_3.jpg",
+        "media/photos/14_4.jpg"
+      ]
+    },
+    {
+      "id": 15,
+      "week": 8,
+      "episodeId": "ep04",
+      "noticeDate": "2026-07-15",
+      "sentDate": "2026-06-25",
+      "department": "노동조합",
+      "name": "권정웅",
+      "rank": "사무국장",
+      "fullName": "노동조합 권정웅 사무국장",
+      "repeatCount": 1,
+      "message": "권정웅 과장님, 안녕하십니까?\n항상 근무중에 선, 후배 간 동료애가 생길 수 있도록 따뜻한 말씀과 조언으로 즐거운 회사 생활에 도움을 주신 데 대해 감사했습니다.\n남보다 많이 앞장서서 행동하고 몸소 모범을 보이는 그런 성향을 보인 분으로 지금은 사우의 의견 및 고충을 상담하고 해결하는 조합에서 업무를 수행하면서 노력하고 계심에 진심으로 존경합니다.\n저 또한 회사 생활 중 습득한 경험과 기술을 후배들에게 잘 설명하고 전달할 수 있도록 노력하는 동료가 되겠습니다.\n사무국장님, 업무 중에 생긴 스트레스 잘 해소하면서 건강 잘 챙기시고 조합을 위해 노력하심에 다시 한번 감사하는 마음을 전합니다. 고맙습니다.",
+      "excerpt": "항상 근무중에 선, 후배 간 동료애가 생길 수 있도록 따뜻한 말씀과 조언으로 즐거운 회사 생활에 도움을 주신 데 대해 감사했습니다.",
+      "photos": [
+        "media/photos/15_1.jpg",
+        "media/photos/15_2.jpg",
+        "media/photos/15_3.jpg",
+        "media/photos/15_4.jpg"
+      ]
+    },
+    {
+      "id": 16,
+      "week": 8,
+      "episodeId": "ep04",
+      "noticeDate": "2026-07-15",
+      "sentDate": "2026-06-25",
+      "department": "공급기획팀",
+      "name": "김영헌",
+      "rank": "과장",
+      "fullName": "공급기획팀 김영헌 과장",
+      "repeatCount": 2,
+      "message": "안녕하세요. 김영헌 과장님 잘 지내시죠!\n자주 연락을 드린다는것이 이런저런 핑계로 생각만 하고 있었네요.\n지금 계신 부서의 업무는 어떠세요? 힘들지는 않으신지... 가끔 지나다 과장님을 뵐때마다 변함없이 잘 지내느냐, 몸은 어떠하냐 친근하게 말 걸어주시는 모습에 절로 미소가 납니다.\n그래서인지 예전에 같은 부서에서 근무할때 과장님이 늘 자상하게 잘 챙겨주시던 때가 문득 생각이나네요.\n그때 많은 도움을 주셔서 감사했습니다.  과장님 늘 건강 챙기시고 오늘 하루도 화이팅~",
+      "excerpt": "자주 연락을 드린다는것이 이런저런 핑계로 생각만 하고 있었네요.",
+      "photos": [
+        "media/photos/16_1.jpg",
+        "media/photos/16_2.jpg",
+        "media/photos/16_3.jpg",
+        "media/photos/16_4.jpg"
+      ]
+    },
+    {
+      "id": 17,
+      "week": 9,
+      "episodeId": "ep04",
+      "noticeDate": "2026-07-15",
+      "sentDate": "2026-07-02",
+      "department": "북부안전팀",
+      "name": "곽영웅",
+      "rank": "대리",
+      "fullName": "북부안전팀 곽영웅 대리",
+      "repeatCount": 1,
+      "message": "곽영웅 대리님!\n지난 현장 업무 당시, 복잡한 상황 속에서도 가장 먼저 앞장서 문제를 해결해 주었던 모습이 여전히 생생합니다.\n어떤 난관에도 당황하지 않고 침착하게 답을 찾아내는 곽영웅 대리님의 모습은 그야말로 '진정한 고수' 같아 정말 든든했습니다.\n특히 맡은 바 책임을 다하는 뚜렷한 주관과, 다재다능한 솜씨로 동료들을 세심히 돕는 모습에서 저 또한 많은 것을 배웠고 큰 자신감을 얻었습니다.\n무엇보다 자기 삶을 멋지게 즐길 줄 아는 곽영웅 대리님의 긍정적인 에너지는 팀 전체에 귀감이 되었습니다.\n함께한 시간은 제게 소중한 기억으로 남을 것입니다.\n어디서든 그 실력을 인정받아 더 크게 비상하시길 진심으로 응원하겠습니다. 늘 건강하고 행복하세요",
+      "excerpt": "지난 현장 업무 당시, 복잡한 상황 속에서도 가장 먼저 앞장서 문제를 해결해 주었던 모습이 여전히 생생합니다.",
+      "photos": [
+        "media/photos/17_1.jpg",
+        "media/photos/17_2.jpg",
+        "media/photos/17_3.jpg",
+        "media/photos/17_4.jpg"
+      ]
+    },
+    {
+      "id": 18,
+      "week": 9,
+      "episodeId": "ep04",
+      "noticeDate": "2026-07-15",
+      "sentDate": "2026-07-02",
+      "department": "수성안전팀",
+      "name": "이제훈",
+      "rank": "사원",
+      "fullName": "수성안전팀 이제훈 사원",
+      "repeatCount": 1,
+      "message": "안녕하세요, 이제훈 님.\n함께한 시간은 길지 않았지만, 만날 때마다 밝은 미소로 반갑게 맞아주셔서 늘 감사했습니다.\n특히 얼마 전 제가 많은 사람들 앞에서 당황스러운 일을 겪었을 때, 제훈 씨가 옆에서 도와준 덕분에 무사히 잘 마무리할 수 있었습니다.\n그때의 고마운 마음은 오래도록 잊지 않겠습니다.\n오늘도 안전팀의 막내로 맡은 자리에서 묵묵히 최선을 다하며 땀 흘리고 있을 제훈 씨를 떠올리니, 저 역시 제 마음을 다시 한번 다잡게 됩니다.\n앞으로도 늘 건강하시고, 하시는 모든 일이 잘 되시길 바랍니다.\n항상 응원하겠습니다. 화이팅! ^^",
+      "excerpt": "함께한 시간은 길지 않았지만, 만날 때마다 밝은 미소로 반갑게 맞아주셔서 늘 감사했습니다.",
+      "photos": [
+        "media/photos/18_1.jpg",
+        "media/photos/18_2.jpg",
+        "media/photos/18_3.jpg",
+        "media/photos/18_4.jpg"
+      ]
+    },
+    {
+      "id": 19,
+      "week": 10,
+      "episodeId": "ep05",
+      "noticeDate": "2026-07-29",
+      "sentDate": "2026-07-09",
+      "department": "공무팀",
+      "name": "이진연",
+      "rank": "과장",
+      "fullName": "공무팀 이진연 과장",
+      "repeatCount": 1,
+      "message": "이진연 과장님, 안녕하세요.\n예전에 한 팀이 되었을 때, 부족한 저에게 많은 도움과 가르침을 주셔서 팀에 잘 적응할 수 있었습니다.\n익숙하지 않은 부분이 많았는데도 하나 하나 친절하게 알려 주시고 챙겨 주셔서 정말 큰 도움이 되었습니다.\n과장님 덕분에 항상 올바른 마음가짐으로 일하며 다 빠르게 성장할 수 있었던 것 같습니다.\n지금도 일을 하면서 막히거나 어려운 일이 있을 때마다, 매번 편안하게 이야기를 들어주시고 조언해 주셔서 항상 감사드립니다.\n저도 과장님을 본 받아서 누군가에게 꼭 도움이 되는 사람이 되겟습니다.\n요즘 날씨가 많이 덥습니다. 무더위에 건강 유의하시길 바라며, 항상 건강하고 행복한 하루 보내세요.",
+      "excerpt": "예전에 한 팀이 되었을 때, 부족한 저에게 많은 도움과 가르침을 주셔서 팀에 잘 적응할 수 있었습니다.",
+      "photos": [
+        "media/photos/19_1.jpg",
+        "media/photos/19_2.jpg",
+        "media/photos/19_3.jpg",
+        "media/photos/19_4.jpg"
+      ]
+    },
+    {
+      "id": 20,
+      "week": 10,
+      "episodeId": "ep05",
+      "noticeDate": "2026-07-29",
+      "sentDate": "2026-07-09",
+      "department": "총무팀",
+      "name": "김소진",
+      "rank": "대리",
+      "fullName": "총무팀 김소진 대리",
+      "repeatCount": 1,
+      "message": "김소진 대리님, 안녕하세요.\n대리님, 지난 4월 조직활성화 교육 때 생각이 문득 납니다. 평소 자주 뵙지 못했던 분들과 게임도 하며 정말 즐거운 시간을 보냈는데요. 특히 대리님께서 싸이 노래에 맞춰 무대를 장악하시던 모습에 정말 감탄했습니다. 저는 조금 내성적인 편이라 대리님의 그런 넘치는 열정과 자신감이 참 부럽기도 했습니다.\n늘 마주칠 때마다 반갑게 인사해 주셔서 정말 감사드립니다. 한 달에 한 번 있는 '상큼과일데이' 덕분에 제철 과일도 늘 맛있게 잘 먹고 있습니다.\n항상 건강 유의하시고, 다음에 뵈면 저도 더 반갑게 인사드리겠습니다!",
+      "excerpt": "대리님, 지난 4월 조직활성화 교육 때 생각이 문득 납니다.",
+      "photos": [
+        "media/photos/20_1.jpg",
+        "media/photos/20_2.jpg",
+        "media/photos/20_3.jpg",
+        "media/photos/20_4.jpg"
+      ]
+    },
+    {
+      "id": 21,
+      "week": 11,
+      "episodeId": "ep05",
+      "noticeDate": "2026-07-29",
+      "sentDate": "2026-07-20",
+      "department": "북부안전팀",
+      "name": "조상제",
+      "rank": "과장",
+      "fullName": "북부안전팀 조상제 과장",
+      "repeatCount": 1,
+      "message": "조상제 과장님 안녕하세요.\n평소 부서와 업무를 넘어, 회사 생활 전반에서 보여주시는 선배님의 여유롭고 배려 깊은 모습에 늘 깊은 감동을 받곤 합니다.\n바쁘게 돌아가는 회사 분위기 속에서도 언제나 중심을 잃지 않고, 따뜻한 언행으로 동료들을 먼저 생각해주시는 선배님의 태도는 저희 후배들에게 큰 귀감이 되고 있습니다. 선배님과 함께 같은 공간에서 근무하는 것만으로도 많은 것을 배우고 있으며, 그 덕분에 저 또한 회사 생활을 더욱 긍정적으로 임할 수 있습니다.\n항상 묵묵히 자리를 지키며 보여주시는 그 따뜻한 리더십에 진심으로 감사드립니다.\n늘 건강하시고, 평안하고 행복한 나날 보내시길 기원하겠습니다.",
+      "excerpt": "평소 부서와 업무를 넘어, 회사 생활 전반에서 보여주시는 선배님의 여유롭고 배려 깊은 모습에 늘 깊은 감동을 받곤 합니다.",
+      "photos": [
+        "media/photos/21_1.jpg",
+        "media/photos/21_2.jpg",
+        "media/photos/21_3.jpg",
+        "media/photos/21_4.jpg"
+      ]
+    },
+    {
+      "id": 22,
+      "week": 11,
+      "episodeId": "ep05",
+      "noticeDate": "2026-07-29",
+      "sentDate": "2026-07-20",
+      "department": "서부안전팀",
+      "name": "김은희",
+      "rank": "대리",
+      "fullName": "서부안전팀 김은희 대리",
+      "repeatCount": 1,
+      "message": "은희 대리님, 항상 먼저 챙겨주시고 세심하게 도와주셔서 감사합니다.\n대리님 덕분에 한결 편안한 마음으로 일할 수 있었습니다 :)\n상대를 배려하고 꼼꼼히 챙겨주시는 모습을 보며 스스로 많이 깨닫게 됩니다.\n항상 따뜻하게 대해주시고 아낌없이 조언해주시는 모습에 늘 감사한 마음을 가지고 있습니다.\n앞으로도 함께 즐겁게 일할 수 있으면 좋겠습니다.\n더운 여름 건강에 유의하시고 다시 뵙는 그날까지 항상 건강하시고 좋은 일만 가득하시길 바랍니다.",
+      "excerpt": "대리님 덕분에 한결 편안한 마음으로 일할 수 있었습니다 :)",
+      "photos": [
+        "media/photos/22_1.jpg",
+        "media/photos/22_2.jpg",
+        "media/photos/22_3.jpg",
+        "media/photos/22_4.jpg"
+      ]
+    },
+    {
+      "id": 23,
+      "week": 12,
+      "episodeId": "ep06",
+      "noticeDate": "2026-08-12",
+      "sentDate": "2026-07-23",
+      "department": "경산안전팀",
+      "name": "박재열",
+      "rank": "부장",
+      "fullName": "경산안전팀 박재열 부장",
+      "repeatCount": 1,
+      "message": "박재열 부장님. 안녕하세요.\n늘상 박부장님이 계시던 팀장의 위치에서 직원들을 대하는 선한 모습에 대한 고마운 마음을 이런 기회를 빌어 감사드릴수 있어 다행이네요.\n소탈하게 직원들을 대하는 부장님의 몸에 밴 습관들이 다수의 주변인들에게 적지않은 힘이 되었을 겁니다.\n건강하시고 부자되시길 기원합니다.",
+      "excerpt": "늘상 박부장님이 계시던 팀장의 위치에서 직원들을 대하는 선한 모습에 대한 고마운 마음을 이런 기회를 빌어 감사드릴수 있어 다행이네요.",
+      "photos": [
+        "media/photos/23_1.jpg",
+        "media/photos/23_2.jpg",
+        "media/photos/23_3.jpg",
+        "media/photos/23_4.jpg"
+      ]
+    },
+    {
+      "id": 24,
+      "week": 12,
+      "episodeId": "ep06",
+      "noticeDate": "2026-08-12",
+      "sentDate": "2026-07-23",
+      "department": "경산안전팀",
+      "name": "오성기",
+      "rank": "차장",
+      "fullName": "경산안전팀 오성기 차장",
+      "repeatCount": 1,
+      "message": "안녕하세요! 오성기차장님~ 무더운 날씨에 잘 지내고 계시는지요?\n업무 중에 어려운 문제가 생겨 혼자 고민하고 있을 때마다, 어떻게 아셨는지 \"뭔데?~\"라며 무심한 듯 가장 먼저 손을 내밀어 주시던 차장님이 생각납니다. 겉으론 조금 무뚝뚝해 보이셔도 속정 깊게 늘 챙겨주시던 '츤데레' 차장님!\n\"어디선가 누군가의 무슨 일이 생기면 짜자잔~\" 하고 나타나던 만화 주제가처럼, 차장님은 든든한 해결사 같은 존재이십니다. 정말 감사드립니다.\n더위에 건강 유의하시고, 차장님의 앞날에 늘 평안과 행복이 가득하기를 진심으로 기원합니다.",
+      "excerpt": "업무 중에 어려운 문제가 생겨 혼자 고민하고 있을 때마다, 어떻게 아셨는지 \"뭔데?~\"라며 무심한 듯 가장 먼저 손을 내밀어 주시던 차장님이…",
+      "photos": [
+        "media/photos/24_1.jpg",
+        "media/photos/24_2.jpg",
+        "media/photos/24_3.jpg",
+        "media/photos/24_4.jpg"
+      ]
+    },
+    {
+      "id": 25,
+      "week": 13,
+      "episodeId": "ep06",
+      "noticeDate": "2026-08-12",
+      "sentDate": "2026-07-30",
+      "department": "서부안전팀",
+      "name": "김지현",
+      "rank": "대리",
+      "fullName": "서부안전팀 김지현 대리",
+      "repeatCount": 1,
+      "message": "김지현 대리님, 안녕하세요. 대리님은 업무에 임하는 태도 하나하나에 진심이 묻어나는 분입니다. 선배 사원들을 늘 공경하고 예의 바르게 대해줄 뿐만 아니라, 선배가 부족한 부분은 조용히 알뜰살뜰 챙겨주며 잘 따라주어 함께 근무하는 동안 정말 행복했습니다. 이렇게 소중한 인연을 맺게 되어 이 자리를 빌려 깊은 감사 인사를 전합니다.\n앞으로도 우리의 좋은 인연이 계속되길 바라며, 직장 동료이자 인생 선배로서 대리님의 앞날이 꽃길만 같기를 항상 응원하고 기도할게요. 늘 건강하시고, 매일매일이 즐겁고 행복함으로 가득하시기를 바랍니다!",
+      "excerpt": "김지현 대리님, 안녕하세요.",
+      "photos": [
+        "media/photos/25_1.jpg",
+        "media/photos/25_2.jpg",
+        "media/photos/25_3.jpg",
+        "media/photos/25_4.jpg"
+      ]
+    },
+    {
+      "id": 26,
+      "week": 13,
+      "episodeId": "ep06",
+      "noticeDate": "2026-08-12",
+      "sentDate": "2026-07-30",
+      "department": "배관진단팀",
+      "name": "박도복",
+      "rank": "과장",
+      "fullName": "배관진단팀 박도복 과장",
+      "repeatCount": 1,
+      "message": "박도복 과장님! 평소 표현은 자주 못 했지만, 과장님의 성실하고 친절한 모습에 늘 감사한 마음을 갖고 있다가 이번 기회에 감사한 마음을 보냅니다.\n언제 어디서나 책임감 있게 행동하시고, 매사 작은 업무 하나까지도 정성을 다해 성실하게 챙기시는 과장님의 모습은 늘 든든하고 존경스럽습니다. 무엇보다 까다로운 문의나 어려운 부탁에도 언제나 친절하고 상세하게 설명해 주셔서 큰 도움이 되었습니다.\n과장님이 늘 보여주시는 밝은 미소와 긍정적인 태도 덕분에 업무 조율을 할 때도 늘 마음 편하게 소통할 수 있었습니다.\n요즘 무더운 날씨에 늘 건강 잘 챙기시고, 오늘 하루도 기분 좋고 행복한 일만 가득하시길 바랍니다. 과장님, 파이팅입니다!",
+      "excerpt": "박도복 과장님!",
+      "photos": [
+        "media/photos/26_1.jpg",
+        "media/photos/26_2.jpg",
+        "media/photos/26_3.jpg",
+        "media/photos/26_4.jpg"
+      ]
+    },
+    {
+      "id": 27,
+      "week": 14,
+      "episodeId": "ep07",
+      "noticeDate": "2026-08-24",
+      "sentDate": "2026-08-06",
+      "department": "경산안전팀",
+      "name": "윤병수",
+      "rank": "부장",
+      "fullName": "경산안전팀 윤병수 부장",
+      "repeatCount": 1,
+      "message": "윤병수 부장님, 안녕하세요.\n제가 업무를 하다가 막히거나 방향을 잘 못 잡아 헤매고 있을 때마다,\n부장님께서는 바쁘신 와중에도 늘 흔쾌히 시간을 내어 하나하나 차근차근 설명해주셨습니다.\n어려운 부분도 제 눈높이에 맞춰 이해하기 쉽게 짚어주셔서 그때마다 정말 큰 힘이 되고 마음이 놓였습니다.\n만약 혼자 힘으로만 해결하려 했다면 훨씬 오랜 시간이 걸리고 시행착오도 많았을 텐데, 부장님 덕분에 헤매지 않고 방향을 잡아 일을 잘 마무리할 수 있었습니다.\n단순히 답을 알려주시는 것을 넘어 왜 그렇게 해야 하는지까지 함께 짚어주셔서 업무를 대하는 태도 자체를 많이 배웠습니다.\n늘 아낌없이 베풀어주시는 배려와 가르침에 진심으로 감사드리며, 오늘 하루도 편안하고 좋은 하루 보내시길 바랍니다.",
+      "excerpt": "제가 업무를 하다가 막히거나 방향을 잘 못 잡아 헤매고 있을 때마다,",
+      "photos": [
+        "media/photos/27_1.jpg",
+        "media/photos/27_2.jpg",
+        "media/photos/27_3.jpg",
+        "media/photos/27_4.jpg"
+      ]
+    },
+    {
+      "id": 28,
+      "week": 14,
+      "episodeId": "ep07",
+      "noticeDate": "2026-08-24",
+      "sentDate": "2026-08-06",
+      "department": "서부안전팀",
+      "name": "김정우",
+      "rank": "대리",
+      "fullName": "서부안전팀 김정우 대리",
+      "repeatCount": 2,
+      "message": "김정우 대리님, 안녕하세요.\n대리님은 항상 활짝 웃으며 인사하고, 부담감 없이 대하는게 같이 일하고 싶은 직장 동료네요.\n앞으로도 지금처럼 웃음을 잃지 않고 생활하면 좋겠어요.",
+      "excerpt": "대리님은 항상 활짝 웃으며 인사하고, 부담감 없이 대하는게 같이 일하고 싶은 직장 동료네요.",
+      "photos": [
+        "media/photos/28_1.jpg",
+        "media/photos/28_2.jpg",
+        "media/photos/28_3.jpg",
+        "media/photos/28_4.jpg"
+      ]
+    },
+    {
+      "id": 29,
+      "week": 15,
+      "episodeId": "ep07",
+      "noticeDate": "2026-08-24",
+      "sentDate": "2026-08-13",
+      "department": "종합상황팀",
+      "name": "정성찬",
+      "rank": "차장",
+      "fullName": "종합상황팀 정성찬 차장",
+      "repeatCount": 1,
+      "message": "정성찬 차장님 안녕하세요.\n차장님과의 인연이 오랜시간 흘렀습니다.\n사회 초년생으로 처음 대성에너지에 입사했을 때부터 지금까지 힘들때나 기쁠때마다 따뜻한 조언과 격려의 말씀이 저에게는 큰 힘이 되어 고마운 마음을 항상 잊지 않고 있습니다.\n늘 마음속에 간직하고 있던 고마움의 표현을 이번 기회를 통해 감사하다는 말씀 전합니다\n이제 차장님의 정년퇴임이 얼마남지 않았다고 할 수 있지만 한편으로는 아직 1년이라는 시간이 남아 있습니다.\n새로운 시작을 위해 준비 잘 하시고 항상 건강하고 행복하길 기원드립니다.",
+      "excerpt": "차장님과의 인연이 오랜시간 흘렀습니다.",
+      "photos": [
+        "media/photos/29_1.jpg",
+        "media/photos/29_2.jpg",
+        "media/photos/29_3.jpg",
+        "media/photos/29_4.jpg"
+      ]
+    },
+    {
+      "id": 30,
+      "week": 15,
+      "episodeId": "ep07",
+      "noticeDate": "2026-08-24",
+      "sentDate": "2026-08-13",
+      "department": "마케팅팀",
+      "name": "황광석",
+      "rank": "과장",
+      "fullName": "마케팅팀 황광석 과장",
+      "repeatCount": 1,
+      "message": "안녕하세요. 황광석 과장님!\n과장님은 업무를 진행함에 있어 남다른 책임감으로 회사를 위해 힘써왔으며, 업무 뿐만 아니라 업무 외적으로도 선·후배님들을 신경써주고 챙겨주는 분입니다.\n무심한듯 하지만 그 내면의 따뜻하고 자상함을 느꼈습니다. 기회가 된다면 같은 팀에서 일해보고 싶습니다.\n늘 감사드립니다.",
+      "excerpt": "과장님은 업무를 진행함에 있어 남다른 책임감으로 회사를 위해 힘써왔으며, 업무 뿐만 아니라 업무 외적으로도 선·후배님들을 신경써주고 챙겨주는…",
+      "photos": [
+        "media/photos/30_1.jpg",
+        "media/photos/30_2.jpg",
+        "media/photos/30_3.jpg",
+        "media/photos/30_4.jpg"
+      ]
+    },
+    {
+      "id": 31,
+      "week": 16,
+      "episodeId": "ep08",
+      "noticeDate": "2026-09-09",
+      "sentDate": "2026-08-20",
+      "department": "공무팀",
+      "name": "박갑석",
+      "rank": "차장",
+      "fullName": "공무팀 박갑석 차장",
+      "repeatCount": 1,
+      "message": "은퇴를 1년 앞둔 시점이 되니 함께해 준 동료들의 소중함이 더욱 크게 다가옵니다.​\n특히 박갑석 차장님,\n한결같은 밝은 에너지와 따뜻한 배려로 힘든 순간마다 큰 힘이 되어주셔서 진심으로 고맙습니다. 일도 잘하고 분위기도 센스 있게 살려주시고, ​궂은 일도 마다하지 않고 묵묵히 최선을 다하는 모습은 늘 든든하고 큰 귀감이 되었습니다.\n세심하게 주변을 살피며 먼저 손 내밀어주신 덕분에 저 역시 어려운 시기를 잘 이겨낼 수 있었습니다. ​\n늘 무심한 듯 회사와 동료들을 위해 기도해 주시던 그 따뜻한 마음, 잊지 않겠습니다. 앞으로도 건강 잘 챙기시고, 오래도록 서로 의지하며 소중한 인연을 이어가길 기대합니다. 언제나 응원하겠습니다.",
+      "excerpt": "은퇴를 1년 앞둔 시점이 되니 함께해 준 동료들의 소중함이 더욱 크게 다가옵니다.​",
+      "photos": [
+        "media/photos/31_1.jpg",
+        "media/photos/31_2.jpg",
+        "media/photos/31_3.jpg",
+        "media/photos/31_4.jpg"
+      ]
+    },
+    {
+      "id": 32,
+      "week": 16,
+      "episodeId": "ep08",
+      "noticeDate": "2026-09-09",
+      "sentDate": "2026-08-20",
+      "department": "공무팀",
+      "name": "최진우",
+      "rank": "대리",
+      "fullName": "공무팀 최진우 대리",
+      "repeatCount": 1,
+      "message": "안녕하세요? 최진우 대리님!\n타 부서의 갑작스런 협조 요청에도 항상 친절하게 적극적으로 응대해 주시는 최진우 대리님을 칭찬합니다. 가끔씩 밝은 미소를 지어주실때는, 제 마음이 녹아내릴듯한 기분마저 듭니다. 업무뿐만이 아니라 함께 일하는 동료들까지 챙기는 섬세한 배려심 덕분에 주변에 늘 기분 좋은 에너지가 맴돕니다.\n앞으로도 지금처럼 든든한 동료이자 좋은 선배·후배로 함께할 수 있기를 바라며, 매일 출근이 기다려지는 즐거운 대성에너지를 함께 만들어갑시다. 감사합니다!",
+      "excerpt": "타 부서의 갑작스런 협조 요청에도 항상 친절하게 적극적으로 응대해 주시는 최진우 대리님을 칭찬합니다.",
+      "photos": [
+        "media/photos/32_1.jpg",
+        "media/photos/32_2.jpg",
+        "media/photos/32_3.jpg",
+        "media/photos/32_4.jpg"
+      ]
+    },
+    {
+      "id": 33,
+      "week": 17,
+      "episodeId": "ep08",
+      "noticeDate": "2026-09-09",
+      "sentDate": "2026-08-28",
+      "department": "서부안전팀",
+      "name": "김용배",
+      "rank": "차장",
+      "fullName": "서부안전팀 김용배 차장",
+      "repeatCount": 1,
+      "message": "안녕하세요, 서부안전팀 김용배 차장님!\n최근 HR로부터 감사 릴레이 추천 요청을 받은 후, 망설임 없이 가장 먼저 떠오른 분이 바로 김용배 차장님이었습니다.\n평소 오가며 스칠 때마다 \"고생 많으십니다\", \"잘 지내시죠?\"라며 짧지만 따뜻한 한마디를 건네주시던 김용배 차장님이 가장 먼저 생각이 나고 다정한 말 한마디가 항상 가슴 깊이 남아 있었습니다.\n업무를 하다 보면 지치고 힘들 때가 참 많습니다. 하지만 김용배 차장님의 지나가는 한마디 격려가 저에게는 큰 위안이 되었고, '나 또한 누군가에게 저런 따뜻한 격려와 위로를 건넬 수 있는 마음이 따뜻한 사람이 되어야겠구나' 하는 생각과 다짐을 하게 해주었습니다.\n오랜 세월을 함께해 온 동료로서 김용배 차장님과 함께 할 수 있어 무한한 영광입니다. 힘들 때마다 한결같이 따뜻한 위로와 응원을 보내주셔서 감사드립니다.\n앞으로도 늘 건강하시고 행복한 일만 가득하시기를 진심으로 기도하겠습니다.\n감사합니다!",
+      "excerpt": "최근 HR로부터 감사 릴레이 추천 요청을 받은 후, 망설임 없이 가장 먼저 떠오른 분이 바로 김용배 차장님이었습니다.",
+      "photos": [
+        "media/photos/33_1.jpg",
+        "media/photos/33_2.jpg",
+        "media/photos/33_3.jpg",
+        "media/photos/33_4.jpg"
+      ]
+    },
+    {
+      "id": 34,
+      "week": 17,
+      "episodeId": "ep08",
+      "noticeDate": "2026-09-09",
+      "sentDate": "2026-08-28",
+      "department": "경영기획팀",
+      "name": "유호창",
+      "rank": "대리",
+      "fullName": "경영기획팀 유호창 대리",
+      "repeatCount": 1,
+      "message": "유호창 대리님, 안녕하세요.\n사무실에 들를때마다 싱그러운 미소로 인사해주셔서 항상 기분이 좋습니다.\n그리고 업무적으로 연락할 일이 많은데, 그때마다 항상 친절하게 응대해주셔서 너무 감사합니다.\n매사 긍정적인 마인드로 사무실의 분위기를 한층 밝게 가꾸어 주시는 모습을 보며 작게나마 마음 표현합니다.\n따뜻한 커피 한 잔 드시고 남은 하루도 화이팅하세요♥",
+      "excerpt": "사무실에 들를때마다 싱그러운 미소로 인사해주셔서 항상 기분이 좋습니다.",
+      "photos": [
+        "media/photos/34_1.jpg",
+        "media/photos/34_2.jpg",
+        "media/photos/34_3.jpg",
+        "media/photos/34_4.jpg"
+      ]
+    },
+    {
+      "id": 35,
+      "week": 18,
+      "episodeId": "ep09",
+      "noticeDate": "2026-09-21",
+      "sentDate": "2026-09-03",
+      "department": "종합상황팀",
+      "name": "시정기",
+      "rank": "부장",
+      "fullName": "종합상황팀 시정기 부장",
+      "repeatCount": 1,
+      "message": "시정기 부장님께.\n안녕하세요. 부장님. 감사 릴레이 추천 기회로 부장님께 고마운 마음을 전할 수 있게 되어 참 기쁘게 생각합니다.\n오가며 만날 때 마다 건네주시는 긍정적인 한마디는 회사 생활에 정말 많은 힘이 되었고, 업무로 마주할 때 해주시는 얘기들은 업무적 조언을 넘어 경험에서 우러나오는 귀한 노하우를 배울 수 있는 소중한 시간이었습니다.\n항상 변함없이 자리를 지키며 후배들의 귀감이 되어 주시는 부장님께 감사드리며, 건강하시고 늘 웃을 일만 가득하시기를 기원합니다. 감사합니다.",
+      "excerpt": "안녕하세요.",
+      "photos": [
+        "media/photos/35_1.jpg",
+        "media/photos/35_2.jpg",
+        "media/photos/35_3.jpg",
+        "media/photos/35_4.jpg"
+      ]
+    },
+    {
+      "id": 36,
+      "week": 18,
+      "episodeId": "ep09",
+      "noticeDate": "2026-09-21",
+      "sentDate": "2026-09-03",
+      "department": "CS빌링팀",
+      "name": "박종윤",
+      "rank": "과장",
+      "fullName": "CS빌링팀 박종윤 과장",
+      "repeatCount": 1,
+      "message": "박종윤 과장님, 안녕하세요.\n처음 업무를 맡았을 때 정말 아는 게 하나도 없어서 이것저것 많이 여쭤봤는데, 그때마다 한 번도 불편한 내색 없이 항상 편하게 알려주셨던 게 기억에 많이 남아 있습니다.\n덕분에 부담 없이 질문하면서 하나씩 배울 수 있었고, 지금 제가 업무를 하는 데에도 큰 도움이 되었습니다.\n돌이켜보면 좋은 사수분을 만나서 참 다행이었다는 생각이 듭니다. 그동안 잘 알려주시고 이끌어주셔서 정말 감사했습니다.\n앞으로도 캠핑 많이 다니시고, 비 없는 주말(?)만 골라서 다니시길 바랍니다.",
+      "excerpt": "처음 업무를 맡았을 때 정말 아는 게 하나도 없어서 이것저것 많이 여쭤봤는데, 그때마다 한 번도 불편한 내색 없이 항상 편하게 알려주셨던 게…",
+      "photos": [
+        "media/photos/36_1.jpg",
+        "media/photos/36_2.jpg",
+        "media/photos/36_3.jpg",
+        "media/photos/36_4.jpg"
+      ]
+    },
+    {
+      "id": 37,
+      "week": 19,
+      "episodeId": "ep09",
+      "noticeDate": "2026-09-21",
+      "sentDate": "2026-09-11",
+      "department": "안전기술팀",
+      "name": "김태우",
+      "rank": "과장",
+      "fullName": "안전기술팀 김태우 과장",
+      "repeatCount": 1,
+      "message": "안전기술팀 김태우 과장님!\n회사 생활 멘탈 터지고 유난히 힘든 시기가 있었습니다. 웃을 일도 없고 마음의 여유도 없던 그때, 태우님의 100% 찐 미소 덕분으로 힘든 시기를 잘 보낸것 같습니다.\n특히 궂은일이나 힘든 일이 생길때 마다 퀘스트 깨부스 듯 척척 해결해 내는 모습 진짜 든든했고 큰 위안이 되었습니다.\n돌이켜보면 특별히 해준 것도 없는데, 늘 웃으며 반겨주고 묵묵히 자기 몫을 해내는 모습 자체가 큰 힘이 되었던 것 같습니다.\n앞으로도 긍정의 미소로 주변 사람들에게 좋은 기운 많이 나눠주세요.\n늘 건강하시고, 웃음 가득한 회사 생활 함께하시길 바랍니다. 감사합니다!",
+      "excerpt": "회사 생활 멘탈 터지고 유난히 힘든 시기가 있었습니다.",
+      "photos": [
+        "media/photos/37_1.jpg",
+        "media/photos/37_2.jpg",
+        "media/photos/37_3.jpg",
+        "media/photos/37_4.jpg"
+      ]
+    },
+    {
+      "id": 38,
+      "week": 19,
+      "episodeId": "ep09",
+      "noticeDate": "2026-09-21",
+      "sentDate": "2026-09-11",
+      "department": "재무팀",
+      "name": "홍현정",
+      "rank": "차장",
+      "fullName": "재무팀 홍현정 차장",
+      "repeatCount": 1,
+      "message": "홍현정 차장님, 안녕하세요.\n평소 맡은 업무에 대한 높은 책임감으로 늘 최선을 다하시는 모습이 든든하고 인상적이십니다.\n늦은 시간까지 묵묵히 자리를 지키며 맡은 업무를 끝까지 해내시는 모습을 보면서, 회사와 업무를 대하는 진심과 책임감을 많이 배울 수 있었습니다.\n바쁜 일정 속에서도 주변 구성원들을 세심하게 챙겨주시고, 항상 긍정적인 분위기를 만들어주셔서 함께 일하는 사람들에게 큰 힘이 되어주시는 것 같습니다.\n때로는 회사와 조직을 위해 필요한 부분에 대해서는 분명한 기준과 소신으로 올바른 방향을 제시해주시는 모습도 참 멋지고 든든하게 느껴집니다.\n늘 한결같은 모습으로 좋은 본보기가 되어주셔서 감사드립니다.\n앞으로도 차장님과 함께 좋은 결과를 만들어갈 수 있기를 바랍니다.\n건강도 챙기시고 늘 행복하세요.",
+      "excerpt": "평소 맡은 업무에 대한 높은 책임감으로 늘 최선을 다하시는 모습이 든든하고 인상적이십니다.",
+      "photos": [
+        "media/photos/38_1.jpg",
+        "media/photos/38_2.jpg",
+        "media/photos/38_3.jpg",
+        "media/photos/38_4.jpg"
+      ]
+    },
+    {
+      "id": 39,
+      "week": 20,
+      "episodeId": "ep10",
+      "noticeDate": "2026-10-07",
+      "sentDate": "2026-09-18",
+      "department": "경산안전팀",
+      "name": "김기영",
+      "rank": "부장",
+      "fullName": "경산안전팀 김기영 부장",
+      "repeatCount": 1,
+      "message": "안녕하십니까, 김기영부장님!\n본사에서 얼굴을 마주할 때가 엊그제 같습니다.\n지금은 서로 다른 곳에서 근무하고 있지만 함께한 기간 동안 참 선배의 모습과 훌륭한 리더의 모습에 감사하고 덕분에 행복했습니다. 이 기회를 빌려 저의 마음을 전합니다.\n지금 계신 곳에서도 묵묵히 그 자리를 빛내시는 모습에 또 한 가지를 배웁니다.\n항상 존경스런 선배의 모습으로 기억하겠습니다.\n늘 건강하시고 행복한 일만 가득하십시오.",
+      "excerpt": "본사에서 얼굴을 마주할 때가 엊그제 같습니다.",
+      "photos": [
+        "media/photos/39_1.jpg",
+        "media/photos/39_2.jpg",
+        "media/photos/39_3.jpg",
+        "media/photos/39_4.jpg"
+      ]
+    },
+    {
+      "id": 40,
+      "week": 20,
+      "episodeId": "ep10",
+      "noticeDate": "2026-10-07",
+      "sentDate": "2026-09-18",
+      "department": "경영정보팀",
+      "name": "이민형",
+      "rank": "대리",
+      "fullName": "경영정보팀 이민형 대리",
+      "repeatCount": 1,
+      "message": "이민형대리님 안녕하세요.\n제가 기계치이다 보니 노트북이나 다른 전산업무에 서툴러서 매번 물어볼 때마다 많이 번거로우셨을텐데 매번 싫은 내색 하나 없이 친절하고 상세하게 가르쳐 주셔서 진심으로 감사드립니다. 그리고 경영정보팀 업무 만으로도 바쁘셨을텐데 저희 팀 시스템 고충을 본인 일처럼 깊이 공감해주시고 해결하기 위해 진지하고 성실하고 열심히 해주셔서 감동이었습니다. 덕분에 업무가 많이 수월해질거 같습니다^^\n아 그리고, 대리님 운동도 꾸준히 열심히 하시는 모습도 인상적이었습니다.\n운동에 관심이 생겨서 지나가는 말로 한번 여쭤봤는데 정말 상세히 알려주셔서 넘 고마웠어요.\n일도 운동도 열심히 하시는 대리님!\n항상 즐겁고 행복한 시간이 되시길 바라겠습니다.",
+      "excerpt": "제가 기계치이다 보니 노트북이나 다른 전산업무에 서툴러서 매번 물어볼 때마다 많이 번거로우셨을텐데 매번 싫은 내색 하나 없이 친절하고 상세하게…",
+      "photos": [
+        "media/photos/40_1.jpg",
+        "media/photos/40_2.jpg",
+        "media/photos/40_3.jpg",
+        "media/photos/40_4.jpg"
+      ]
+    },
+    {
+      "id": 41,
+      "week": 21,
+      "episodeId": "ep10",
+      "noticeDate": "2026-10-07",
+      "sentDate": "2026-09-21",
+      "department": "CS채권팀",
+      "name": "오영문",
+      "rank": "차장",
+      "fullName": "CS채권팀 오영문 차장",
+      "repeatCount": 1,
+      "message": "오영문 차장님, 안녕하세요.\n항상 웃는 얼굴과 어설픈 개그로 동료들을 즐겁게 해주어서 어럽고 힘든 민원처리에 많은 도움을 주셔서 감사 합니다 .\n오영문 차장님 같은 동료가 있어 회사 다니는 일이 더 즐겁습니다. 늘 웃음을 잃지 마시고 썰렁한 개그가 좀 더 발전할수 있도록 기원합니다. 좋은 하루 되세요.",
+      "excerpt": "항상 웃는 얼굴과 어설픈 개그로 동료들을 즐겁게 해주어서 어럽고 힘든 민원처리에 많은 도움을 주셔서 감사 합니다 .",
+      "photos": [
+        "media/photos/41_1.jpg",
+        "media/photos/41_2.jpg",
+        "media/photos/41_3.jpg",
+        "media/photos/41_4.jpg"
+      ]
+    },
+    {
+      "id": 42,
+      "week": 21,
+      "episodeId": "ep10",
+      "noticeDate": "2026-10-07",
+      "sentDate": "2026-09-21",
+      "department": "지속성장실",
+      "name": "조화정",
+      "rank": "과장",
+      "fullName": "지속성장실 조화정 과장",
+      "repeatCount": 2,
+      "message": "조화정 과장님께,\n과장님! 항상 밝은 미소로 따뜻하게 대해주시고, 저를 비롯한 주변 사람들을 늘 귀하게 대접해 주셔서 깊은 감사를 드립니다.\n과장님께서 맡은 일에 최선을 다하시고 매사에 열정적으로 임하시는 모습을 볼 때마다 저 역시 큰 자극을 받곤 합니다. 바쁘신데도 운동까지 열심히 하시며 스스로의 삶을 가꿔나가시는 모습이 정말 멋지다고 늘 생각했어요. 제게 이렇게 좋은 에너지를 주셔서 감사합니다.\n앞으로도 지금처럼 늘 건강하시고, 그 아름다운 웃음 잃지 않으시기를 진심으로 바랄게요. 과장님, 항상 감사합니다!",
+      "excerpt": "과장님!",
+      "photos": [
+        "media/photos/42_1.jpg",
+        "media/photos/42_2.jpg",
+        "media/photos/42_3.jpg",
+        "media/photos/42_4.jpg"
+      ]
+    },
+    {
+      "id": 43,
+      "week": 22,
+      "episodeId": "ep11",
+      "noticeDate": "2026-10-21",
+      "sentDate": "2026-10-01",
+      "department": "자원관리팀",
+      "name": "이정호",
+      "rank": "차장",
+      "fullName": "자원관리팀 이정호 차장",
+      "repeatCount": 1,
+      "message": "이정호 차장님 안녕하세요.\n업무나 고충이 있을 때마다 늘 친절하고 자상하게 길을 열어주시는 모습과 겉으로 티 내지 않고 뒤에서 조용히 챙겨주시는 듬직한 배려 덕분에 항상 깊은 감동을 받고 있습니다.\n차장님의 사람 냄새 나는 따뜻함과 변함없는 지원이 저에게는 큰 힘이 됩니다.\n늘 감사드리며 앞날을 언제나 응원하겠습니다~~",
+      "excerpt": "업무나 고충이 있을 때마다 늘 친절하고 자상하게 길을 열어주시는 모습과 겉으로 티 내지 않고 뒤에서 조용히 챙겨주시는 듬직한 배려 덕분에 항상…",
+      "photos": [
+        "media/photos/43_1.jpg",
+        "media/photos/43_2.jpg",
+        "media/photos/43_3.jpg",
+        "media/photos/43_4.jpg"
+      ]
+    },
+    {
+      "id": 44,
+      "week": 22,
+      "episodeId": "ep11",
+      "noticeDate": "2026-10-21",
+      "sentDate": "2026-10-01",
+      "department": "HR팀",
+      "name": "류송희",
+      "rank": "과장",
+      "fullName": "HR팀 류송희 과장",
+      "repeatCount": 1,
+      "message": "류송희 부팀장님께,\n언제나 맡은 업무에 최선을 다하시는 부팀장님의 열정적인 모습에 감사드립니다.\n힘들고 어려운 일이 있어도 좌절하지 않고 묵묵히 최선을 다해 해내시는 모습을 보며 저 역시 많은 도전과 용기를 얻었습니다. 또한 누구에게나 따뜻한 마음으로 도움을 건네고 아낌없이 조언해 주시는 모습에 늘 감동받았습니다.\n재미있는 농담과 밝은 에너지로 팀원들과 주변 사람들에게 웃음과 긍정의 힘을 전해주셔서 진심으로 감사드립니다.\n앞으로도 늘 건강하시고, 지금처럼 당당하고 멋진 모습으로 행복하게 살아가시길 바랍니다.",
+      "excerpt": "언제나 맡은 업무에 최선을 다하시는 부팀장님의 열정적인 모습에 감사드립니다.",
+      "photos": [
+        "media/photos/44_1.jpg",
+        "media/photos/44_2.jpg",
+        "media/photos/44_3.jpg",
+        "media/photos/44_4.jpg"
+      ]
+    },
+    {
+      "id": 45,
+      "week": 23,
+      "episodeId": "ep11",
+      "noticeDate": "2026-10-21",
+      "sentDate": "2026-10-07",
+      "department": "CS채권팀",
+      "name": "신화철",
+      "rank": "차장",
+      "fullName": "CS채권팀 신화철 차장",
+      "repeatCount": 1,
+      "message": "안녕하십니까, 신화철 부팀장님!\n본사에서 얼굴을 마주하며 함께 일하던 때가 엊그제 같습니다.\n지금은 서로 다른 곳에서 근무하고 있지만, 함께한 기간 동안 훌륭한 리더의 모습을 보여주셔서 참 감사했고 덕분에 행복했습니다. 이 기회를 빌려 저의 마음을 전합니다.\n지금 계신 곳에서도 묵묵히 자리를 빛내시는 모습에 늘 존경스러운 마음이 듭니다.\n언제나 닮고 싶은 리더의 모습으로 가슴 깊이 기억하겠습니다.\n늘 건강하시고 행복한 일만 가득하시길 바랍니다.",
+      "excerpt": "본사에서 얼굴을 마주하며 함께 일하던 때가 엊그제 같습니다.",
+      "photos": [
+        "media/photos/45_1.jpg",
+        "media/photos/45_2.jpg",
+        "media/photos/45_3.jpg",
+        "media/photos/45_4.jpg"
+      ]
+    },
+    {
+      "id": 46,
+      "week": 23,
+      "episodeId": "ep11",
+      "noticeDate": "2026-10-21",
+      "sentDate": "2026-10-07",
+      "department": "재무팀",
+      "name": "장현수",
+      "rank": "대리",
+      "fullName": "재무팀 장현수 대리",
+      "repeatCount": 1,
+      "message": "현수대리님 안녕하세요 ^^\n대리님과 함께 업무를 시작하면서 참 많은 일들이 있었네요. 때로는 쉽지 않고 힘들게 처리했던 일들도 있었지만, 그 과정에서 제 역량도 한층 더 성장할 수 있었고, 두고두고 이야기할 수 있는 소중한 추억도 많이 만들어진 것 같습니다.\n쉬운 일은 더욱 쉽게 만들어내고, 어렵고 난해한 일은 의구심이 풀릴 때까지 깊이 파고드는 모습을 보며, 저 역시 처음 업무를 대할때 가졌던 마음가짐을 다시 돌아보게 되었습니다.\n항상 웃음을 잃지 않으며, 업무에 적극적이고 책임감 있는 대리님 모습에 대리님이 속한 팀과 회사의 앞날이 든든하게 느껴집니다.\n언제나 지금처럼 한결같은 대리님이 되시길 바라며, 시간이 흘러 대라님의 선한 영향력이 회사 구석구석까지 널리널리 전파되길 기원해 봅니다.\n대리님 ~ 건강하시구용 퐈이팅~!!",
+      "excerpt": "대리님과 함께 업무를 시작하면서 참 많은 일들이 있었네요.",
+      "photos": [
+        "media/photos/46_1.jpg",
+        "media/photos/46_2.jpg",
+        "media/photos/46_3.jpg",
+        "media/photos/46_4.jpg"
+      ]
+    },
+    {
+      "id": 47,
+      "week": 24,
+      "episodeId": "ep12",
+      "noticeDate": "2026-11-04",
+      "sentDate": "2026-10-14",
+      "department": "서부안전팀",
+      "name": "박병호",
+      "rank": "차장",
+      "fullName": "서부안전팀 박병호 차장",
+      "repeatCount": 1,
+      "message": "박병호차장님, 안녕하십니까?\n어느덧 차장님과 맺은 인연이 30년 가까이 되는 것 같습니다.\n처음 차장님을 뵈었을 때는 특유의 묵직한 카리스마와 엄격한 인상에 내심 조심스럽고 긴장하기도 했습니다. 그러나 그 단단한 겉모습 너머에 누구보다 속 깊고 따스한 온정을 품고 계셨음을 깨닫는 데는 그리 오랜 시간이 걸리지 않았습니다.\n특히 제가 큰 실수를 저질러 자책과 두려움으로 어찌할 바를 몰라 헤맬 때, 불호령을 내리시기보다 묵묵히 곁을 지키며 감싸 안아주셨던 그 너른 침묵을 결코 잊을 수 없습니다. 후배를 다그치기보다 스스로 일어설 수 있도록 묵묵히 기다려 주셨던 그 깊은 배려는, 제 가슴속에 평생 잊지 못할 참된 스승의 가르침으로 남아 있습니다.\n차장님께서 몸소 보여주신 진정한 어른이자 상사의 품격은 방황하던 제 청춘에 \"훗날 나 또한 저런 선배가 되어야겠다\"는 뚜렷한 나침반이 되어 주었습니다. 그 시절 차장님과 맺은 인연은 오늘날까지 제 사회생활과 삶 전체를 지탱해 주는 가장 든든한 뿌리이자 큰 자산입니다.\n박병호차장님은 지난 세월 동안 제 인생의 변함없는 롤모델이셨습니다. 회사에 몸담는 마지막 날까지 부끄럽지 않도록 성심을 다해 일하겠습니다.\n그리고 훗날 소임을 다하고 퇴직한 뒤에는 편안히 마주 앉아 차장님과 시원한 막걸리 한잔 기울이며 지난 세월의 감사함을 나눌 수 있기를 고대하겠습니다.\n박병호차장님, 제 삶의 길잡이가 되어 주셔서 진심으로 고맙고 깊이 감사드립니다.\n늘 건강하고 평안하시길 바라며, 차장님의 앞날과 가정에 언제나 행복과 평안이 가득하시기를 진심으로 기원합니다.",
+      "excerpt": "어느덧 차장님과 맺은 인연이 30년 가까이 되는 것 같습니다.",
+      "photos": [
+        "media/photos/47_1.jpg",
+        "media/photos/47_2.jpg",
+        "media/photos/47_3.jpg",
+        "media/photos/47_4.jpg"
+      ]
+    },
+    {
+      "id": 48,
+      "week": 24,
+      "episodeId": "ep12",
+      "noticeDate": "2026-11-04",
+      "sentDate": "2026-10-14",
+      "department": "경영기획실",
+      "name": "전명석",
+      "rank": "부장",
+      "fullName": "경영기획실 전명석 부장",
+      "repeatCount": 1,
+      "message": "안녕하십니까 실장님,\n이렇게 좋은 기회를 통해 실장님께 감사 인사를 전할 수 있게 되어 참 감사합니다.\n늘 열정과 관심을 가지고 업무를 대하시는 실장님을 보면서 많은 도전을 받습니다. 특히 단순히 한 업무 영역에만 머무르는 것이 아니라, 보다 넓은 시각에서 일의 전체적인 흐름을 보고 판단하시는 부분은 매번 꼭 배우고 싶다는 생각을 들게 합니다. 덕분에 저도 까다로운 업무를 마주할 때마다, 내용을 더 관심있게 들여다보고 기초부터 차근차근 생각하기 위해 노력하게 되는 것 같습니다.\n앞으로도 열정 넘치시는 실장님의 모습 기대하며, 하루하루에 늘 보람과 행복이 가득하시길 응원하겠습니다.\n감사합니다!",
+      "excerpt": "이렇게 좋은 기회를 통해 실장님께 감사 인사를 전할 수 있게 되어 참 감사합니다.",
+      "photos": [
+        "media/photos/48_1.jpg",
+        "media/photos/48_2.jpg",
+        "media/photos/48_3.jpg",
+        "media/photos/48_4.jpg"
+      ]
+    },
+    {
+      "id": 49,
+      "week": 25,
+      "episodeId": "ep12",
+      "noticeDate": "2026-11-04",
+      "sentDate": "2026-10-21",
+      "department": "자원관리팀",
+      "name": "권병호",
+      "rank": "차장",
+      "fullName": "자원관리팀 권병호 차장",
+      "repeatCount": 1,
+      "message": "권병호 부팀장님 안녕하세요\n만날때마다 늘 밀려드는 업무로 바쁜 모습이지만 항상 상대에게 웃음과 여유를 베풀어 주시는 모습이 너무 보기 좋습니다.\n선배와 후배 직원을 가리지 않고 먼저 챙겨 주시는 따뜻한 배려심도 많이 닮고 싶은 부분입니다.\n항상 맡은 바 업무에 최선을 다하는 성실함과 동료들을 대하는 따뜻함을 겸비한 참 멋진 직원이라고 생각하기에 멀리서나마 항상 응원하고 있습니다.\n늘 건강하시고 앞으로 좋은날만 가득하시기를 기원합니다.",
+      "excerpt": "만날때마다 늘 밀려드는 업무로 바쁜 모습이지만 항상 상대에게 웃음과 여유를 베풀어 주시는 모습이 너무 보기 좋습니다.",
+      "photos": [
+        "media/photos/49_1.jpg",
+        "media/photos/49_2.jpg",
+        "media/photos/49_3.jpg",
+        "media/photos/49_4.jpg"
+      ]
+    },
+    {
+      "id": 50,
+      "week": 25,
+      "episodeId": "ep12",
+      "noticeDate": "2026-11-04",
+      "sentDate": "2026-10-21",
+      "department": "지속성장실",
+      "name": "김태균",
+      "rank": "대리",
+      "fullName": "지속성장실 김태균 대리",
+      "repeatCount": 1,
+      "message": "김태균 대리님, 안녕하세요.\n미소짓는 밝은 얼굴로 환하게 인사 건네주시는 모습이 상대방으로 하여금 늘 기분 좋게 만들어 줍니다.\n또한 맡은 바 업무에 있어서는 스스럼없이 질문하고 깨치려 하는 모습도 인상적입니다.\n김태균 대리님 같은 동료가 있어 회사 다니는 일이 더 즐겁습니다.\n한결 같은 모습 잃지 않고 생활하시길 기원할께요. 좋은 하루 되세요.",
+      "excerpt": "미소짓는 밝은 얼굴로 환하게 인사 건네주시는 모습이 상대방으로 하여금 늘 기분 좋게 만들어 줍니다.",
+      "photos": [
+        "media/photos/50_1.jpg",
+        "media/photos/50_2.jpg",
+        "media/photos/50_3.jpg",
+        "media/photos/50_4.jpg"
+      ]
+    },
+    {
+      "id": 51,
+      "week": 26,
+      "episodeId": "ep13",
+      "noticeDate": "2026-11-11",
+      "sentDate": "2026-10-29",
+      "department": "HR팀",
+      "name": "정재훈",
+      "rank": "대리",
+      "fullName": "HR팀 정재훈 대리",
+      "repeatCount": 2,
+      "message": "함께 일할 수 있어 든든한 후배에게\n정재훈 대리님, 안녕하세요.\n항상 새로운 것을 배우려는 적극적인 자세와 매사에 올바른 태도로 업무에 임하는 모습이 참 보기 좋습니다.\n맡은 일에 끝까지 책임을 다하는 성실함과 어떤 상황에서도 합리적인 생각으로 문제를 해결해 나가는 모습은 선배인 저에게도 좋은 자극이 됩니다.\n특히 선배와 동료를 존중하고, 자신의 역할에 최선을 다하면서도 늘 더 나은 방향을 고민하는 모습에서 앞으로 더욱 성장할 정재훈 대리님의 미래가 기대됩니다.\n이렇게 믿음직하고 든든한 후배가 곁에 있다는 것이 선배로서 참 고맙고 큰 힘이 됩니다.\n지금처럼 배움을 멈추지 않는 열정과 바른 마음가짐을 오래도록 간직하시길 바라며, 앞으로도 함께 성장하고 서로에게 힘이 되는 좋은 인연으로 이어지기를 바랍니다.\n늘 건강하시고, 앞날에 좋은 일과 행복이 가득하시길 진심으로 응원합니다.\n든든한 후배가 있어 행복한 어느 선배가.",
+      "excerpt": "항상 새로운 것을 배우려는 적극적인 자세와 매사에 올바른 태도로 업무에 임하는 모습이 참 보기 좋습니다.",
+      "photos": [
+        "media/photos/51_1.jpg",
+        "media/photos/51_2.jpg",
+        "media/photos/51_3.jpg",
+        "media/photos/51_4.jpg"
+      ]
+    },
+    {
+      "id": 52,
+      "week": 26,
+      "episodeId": "ep13",
+      "noticeDate": "2026-11-11",
+      "sentDate": "2026-10-29",
+      "department": "경영기획팀",
+      "name": "이수호",
+      "rank": "차장",
+      "fullName": "경영기획팀 이수호 차장",
+      "repeatCount": 1,
+      "message": "이수호 차장님, 안녕하세요.\n차장님께서는 늘 후배들을 위해 진심어린 조언을 해주십니다.\n제가 업무와 회사생활 속에서 크고 작은 고민이 있을 때마다, 저의 상황을 공감하시고 따뜻한 위로와 조언을 건네주셔서 큰 힘이 되었습니다.\n특히 드러나지 않는 자리에서도 늘 묵묵히 일을 수행하시고, 솔선수범 헌신하는 모습이 우리 후배들에게 큰 귀감이 됩니다.\n멋진 선배 이수호 차장님! 늘 감사드리고 진심으로 응원합니다.",
+      "excerpt": "차장님께서는 늘 후배들을 위해 진심어린 조언을 해주십니다.",
+      "photos": [
+        "media/photos/52_1.jpg",
+        "media/photos/52_2.jpg",
+        "media/photos/52_3.jpg",
+        "media/photos/52_4.jpg"
+      ]
+    },
+    {
+      "id": 53,
+      "week": 27,
+      "episodeId": "ep13",
+      "noticeDate": "2026-11-11",
+      "sentDate": "2026-11-05",
+      "department": "수성안전팀",
+      "name": "정훈호",
+      "rank": "차장",
+      "fullName": "수성안전팀 정훈호 차장",
+      "repeatCount": 1,
+      "message": "정훈호 차장님, 안녕하세요!\n새로운 업무를 배우기 시작했을 때, 가장 중요한 핵심부터 세세한 부분까지 오랜 경험을 통해 쌓아오신 노하우를 아낌없이 전수해 주셨던 점이 정말 감사했습니다.\n특히 각종 민원 대응부터 현장에서 자주 발생하지는 않지만 해결하기 까다로운 기술적인 문제들까지 하나하나 자세히 알려주셨던 기억이 아직도 생생합니다.\n차장님께 배운 지식과 경험은 업무를 이해하고 자신감을 갖는 데 큰 밑거름이 되었습니다. 단순히 업무뿐만 아니라, 가끔 함께 인생에 대한 이야기를 나누며 정을 쌓았던 순간들도 지금까지 따뜻한 추억으로 남아 있습니다.\n늘 아낌없이 가르쳐 주시고 따뜻하게 대해주셔서 진심으로 감사드립니다. 차장님께 배운 것들을 오래도록 기억하며 저 또한 후배들에게 좋은 영향을 주는 사람이 되겠습니다.\n항상 건강하시고, 앞으로도 좋은 일과 행복한 순간들이 가득하시길 바랍니다.",
+      "excerpt": "새로운 업무를 배우기 시작했을 때, 가장 중요한 핵심부터 세세한 부분까지 오랜 경험을 통해 쌓아오신 노하우를 아낌없이 전수해 주셨던 점이 정말…",
+      "photos": [
+        "media/photos/53_1.jpg",
+        "media/photos/53_2.jpg",
+        "media/photos/53_3.jpg",
+        "media/photos/53_4.jpg"
+      ]
+    },
+    {
+      "id": 54,
+      "week": 27,
+      "episodeId": "ep13",
+      "noticeDate": "2026-11-11",
+      "sentDate": "2026-11-05",
+      "department": "공무팀",
+      "name": "김민호",
+      "rank": "차장",
+      "fullName": "공무팀 김민호 차장",
+      "repeatCount": 1,
+      "message": "묵묵한 성실함과 따뜻한 배려로 모범이 되시는 공무팀 김민호 부팀장님을 칭찬합니다!\n안녕하세요. 저는 칭찬 릴레이의 주인공으로 공무팀 김민호 부팀장님을 추천합니다.\n부팀장님을 떠올리면 가장 먼저 생각나는 말은 '성실함'과 '따뜻함‘입니다.\n언제나 자신의 자리에서 맡은 일에 최선을 다하시고, 말보다는 행동으로 솔선수범하시는 모습은 후배들에게 늘 좋은 본보기가 되어주십니다.\n'바른 생활 사나이'라는 표현이 이토록 잘 어울리는 분이 또 있을까요?\n자신을 드러내기보다는 묵묵히 주변을 배려하시는 모습에서 부팀장님의 바른 인품을 느낄 수 있습니다.\n늘 한결같은 모습으로 자신의 자리를 지키며, 함께 일하는 동료들에게 따뜻한 힘이 되어주시는 김민호 부팀장님! 앞으로도 지금처럼 건강하고 행복하시길 응원하겠습니다.",
+      "excerpt": "묵묵한 성실함과 따뜻한 배려로 모범이 되시는 공무팀 김민호 부팀장님을 칭찬합니다!",
+      "photos": [
+        "media/photos/54_1.jpg",
+        "media/photos/54_2.jpg",
+        "media/photos/54_3.jpg",
+        "media/photos/54_4.jpg"
+      ]
+    },
+    {
+      "id": 55,
+      "week": 28,
+      "episodeId": "ep14",
+      "noticeDate": "2026-12-02",
+      "sentDate": "2026-11-12",
+      "department": "북부안전팀",
+      "name": "조규석",
+      "rank": "차장",
+      "fullName": "북부안전팀 조규석 차장",
+      "repeatCount": 1,
+      "message": "조규석 차장님, 안녕하세요.\n항상 밝은 얼굴로 주변 사람들을 따뜻하게 대해 주시는 차장님.\n업무를 하면서 제가 부족한 부분이 있을 때마다 세심하게 채워 주시고, 무엇보다 늘 먼저 다가와 도움을 주시는 모습이 참 좋았습니다.\n20년이 넘는 시간 동안 인생의 선배로 함께해 오면서, 회사 일뿐만 아니라 일상생활에서 어려움이나 고민이 있을 때마다 자신의 일처럼 발 벗고 나서 주시고, 함께 고민하며 해결책을 찾아 주셨습니다.\n그런 차장님의 모습을 보면서 단순히 좋은 직장 선배를 넘어, 제 인생에서 참 든든하고 고마운 멘토라는 생각을 늘 해왔습니다.\n하고 싶은 이야기는 참 많지만, 짧은 글로나마 그동안 마음속에 담아 두었던 감사의 마음을 전해 봅니다.\n앞으로도 지금처럼 좋은 인연 오래도록 이어갈 수 있도록 저 역시 노력하겠습니다.\n그동안 베풀어 주신 배려와 따뜻한 마음에 진심으로 감사드립니다.",
+      "excerpt": "항상 밝은 얼굴로 주변 사람들을 따뜻하게 대해 주시는 차장님.",
+      "photos": [
+        "media/photos/55_1.jpg",
+        "media/photos/55_2.jpg",
+        "media/photos/55_3.jpg",
+        "media/photos/55_4.jpg"
+      ]
+    },
+    {
+      "id": 56,
+      "week": 28,
+      "episodeId": "ep14",
+      "noticeDate": "2026-12-02",
+      "sentDate": "2026-11-12",
+      "department": "세너지사업팀",
+      "name": "백승호",
+      "rank": "과장",
+      "fullName": "세너지사업팀 백승호 과장",
+      "repeatCount": 1,
+      "message": "긍정 에너지의 원천, 백승호 과장님!\n우리 주변에는 다양한 개성을 가진 사람들이 있습니다.\n그중에서도 늘 밝은 에너지로 주변 사람들에게 즐거움을 전하는 '해피 바이러스'를 품은 분이 있습니다.\n제가 생각하는 그 주인공은 바로 백승호 과장님입니다.\n항상 밝은 미소와 온화한 표정으로 상냥하고 정중하게 대하시는 모습은 주변 사람들까지 기분 좋게 만듭니다.\n또한, 적지 않은 연륜에도 끊임없는 자기개발과 왕성한 취미생활을 이어가실 뿐만 아니라, 그 과정에서 쌓은 지식과 경험을 후배들에게 아낌없이 나누어 주시는 모습은 더욱 존경스럽습니다.\n백승호 과장님!\n앞으로도 회사 생활이 끝나는 그날까지 변함없는 미소와 긍정 에너지로 주변을 밝혀주시고, ‘해피 바이러스’도 무한 전파 부탁드립니다.\n참고로 이 바이러스는 부작용도, 백신도 없으니 오래오래 전파해 주시기 바랍니다!",
+      "excerpt": "우리 주변에는 다양한 개성을 가진 사람들이 있습니다.",
+      "photos": [
+        "media/photos/56_1.jpg",
+        "media/photos/56_2.jpg",
+        "media/photos/56_3.jpg",
+        "media/photos/56_4.jpg"
+      ]
+    },
+    {
+      "id": 57,
+      "week": 29,
+      "episodeId": "ep14",
+      "noticeDate": "2026-12-02",
+      "sentDate": "2026-11-17",
+      "department": "안전보건팀",
+      "name": "박현우",
+      "rank": "부장",
+      "fullName": "안전보건팀 박현우 부장",
+      "repeatCount": 1,
+      "message": "오랜 시간 함께 온 박현우 팀장님께 고맙다는 마음을 전하고 싶습니다.\n박팀장님은 항상 적극적이며 둥글게 늘 밝고 다정하게 먼저 다가와 주고 주변 사람들에게 좋은 에너지를 전해 주는 사람입니다.\n지금까지 한결같은 마음으로 선배들을 잘 챙기고 묵묵히 자기일에 최선을 다하는 모습이 좋았습니다.\n늘 함께해 줘서 고맙습니다 앞으로도 지금처럼 밝고 긍정적인 모습으로 행복한 가정만드시고 회사와 함께 성정해 나가길 응원합니다.\n남은 한 해 잘 마무리하고 건강과 행복이 가득하기를 바랍니다.",
+      "excerpt": "박팀장님은 항상 적극적이며 둥글게 늘 밝고 다정하게 먼저 다가와 주고 주변 사람들에게 좋은 에너지를 전해 주는 사람입니다.",
+      "photos": [
+        "media/photos/57_1.jpg",
+        "media/photos/57_2.jpg",
+        "media/photos/57_3.jpg",
+        "media/photos/57_4.jpg"
+      ]
+    },
+    {
+      "id": 58,
+      "week": 29,
+      "episodeId": "ep14",
+      "noticeDate": "2026-12-02",
+      "sentDate": "2026-11-17",
+      "department": "서부안전팀",
+      "name": "김대현",
+      "rank": "부장",
+      "fullName": "서부안전팀 김대현 부장",
+      "repeatCount": 1,
+      "message": "서부안전팀 김대현팀장님께 보내는 감사 메시지\n부서의 만능 맥가이버이자 우리들의 날씨요정, 김대현 팀장님! 우리 회사에는 함께하기만 해도 궂은 날씨마저 맑은 날로 바꿔주는 '날씨요정' 같은 분이 계십니다.\n제가 감사 릴레이의 다음 주자로 강력 추천할 분은 바로 서부안전팀 김대현팀장님입니다. 언제 마주쳐도 변함없이 맑은 미소로 반겨주시는 덕분에 칙칙하던 업무 분위기마저 순식간에 화창하게 개곤 합니다.\n게다가 우리 부서에 비상 상황이 터졌다 하면 '만능 해결사'로 변신해 족집게처럼 다양한 점검 방법을 알려주시고, 급하게 장비가 필요할 땐 마치 도라에몽 주머니처럼 필요한 장비를 척척 빌려주시니 이보다 든든할 수 없습니다. 참고로 이 날씨요정님의 맑은 미소와 아낌없는 도움에는 별도의 사용료나 유효기간이 없다고 하니, 앞으로도 우리 부서의 든든한 지원군으로 오래오래 활약해 주시길 부탁드립니다!\n항상 진심으로 감사합니다.",
+      "excerpt": "부서의 만능 맥가이버이자 우리들의 날씨요정, 김대현 팀장님!",
+      "photos": [
+        "media/photos/58_1.jpg",
+        "media/photos/58_2.jpg",
+        "media/photos/58_3.jpg",
+        "media/photos/58_4.jpg"
+      ]
+    },
+    {
+      "id": 59,
+      "week": 30,
+      "episodeId": "ep15",
+      "noticeDate": "공지 예정",
+      "sentDate": "2026-11-25",
+      "department": "서부안전팀",
+      "name": "김정우",
+      "rank": "대리",
+      "fullName": "서부안전팀 김정우 대리",
+      "repeatCount": 2,
+      "message": "감사릴레이 바통을 이어받아 김정우 대리님께 고마운 마음을 전하고 싶습니다.\n김정우 대리님은 서부지사에서 마주칠 때마다 늘 먼저 반갑게 인사하고 상대를 친근하게 대하는 후배입니다. 덕분에 지사에 들를 때면 저도 덩달아 기분이 좋아집니다. 바쁜 업무 속에서도 자격증 취득 등 자기계발에 꾸준히 힘쓰는 모습은 선후배 동료들에게 좋은 자극이 되고 있습니다.\n밝은 인사와 꾸준한 노력으로 주변에 좋은 기운을 나눠 줘서 고맙습니다. 앞으로도 지금처럼 동료들과 소통하며 목표하는 바를 꼭 이루기를 응원합니다.\n얼마 남지 않은 올해 잘 마무리하고, 새해에도 건강과 웃음이 늘 함께하기를 바랍니다.",
+      "excerpt": "김정우 대리님은 서부지사에서 마주칠 때마다 늘 먼저 반갑게 인사하고 상대를 친근하게 대하는 후배입니다.",
+      "photos": [
+        "media/photos/59_1.jpg",
+        "media/photos/59_2.jpg",
+        "media/photos/59_3.jpg",
+        "media/photos/59_4.jpg"
+      ]
+    },
+    {
+      "id": 60,
+      "week": 30,
+      "episodeId": "ep15",
+      "noticeDate": "공지 예정",
+      "sentDate": "2026-11-25",
+      "department": "공급기획팀",
+      "name": "박귀련",
+      "rank": "대리",
+      "fullName": "공급기획팀 박귀련 대리",
+      "repeatCount": 1,
+      "message": "박귀련대리님, 안녕하세요.\n안전팀에서 공급기획팀에 급하게 도면 자료를 요청하거나, 도면 수정이 필요한 경우 연락하면 언제든 상냥한 목소리로 도움을 주어 업무에 큰 도움이 되었습니다.\n그리고 본사에 일이 있어 출근하면 이른 시간에 출근하여 항상 공부하는 있는 모습, 업무에 적극적인 모습, 자기 개발, 자기 관리 등에 노력하는 보면 저도 노력해야 되겠다는 생각이 듭니다.\n회사 생활을 하면서 박귀련대리님 같은 분이 있어 팀간 업무 진행이 빠르게 된다고 생각 됩니다.\n노력에 결실이 있길 응원 합니다.",
+      "excerpt": "안전팀에서 공급기획팀에 급하게 도면 자료를 요청하거나, 도면 수정이 필요한 경우 연락하면 언제든 상냥한 목소리로 도움을 주어 업무에 큰 도움이…",
+      "photos": [
+        "media/photos/60_1.jpg",
+        "media/photos/60_2.jpg",
+        "media/photos/60_3.jpg",
+        "media/photos/60_4.jpg"
+      ]
+    },
+    {
+      "id": 61,
+      "week": 31,
+      "episodeId": "ep15",
+      "noticeDate": "공지 예정",
+      "sentDate": "2026-12-03",
+      "department": "북부안전팀",
+      "name": "김재훈",
+      "rank": "과장",
+      "fullName": "북부안전팀 김재훈 과장",
+      "repeatCount": 1,
+      "message": "김재훈 과장님은 오랜만에 마주하는 선후배 동료들도 마치 어제 본 사이처럼 친근하고 세심하게 챙겨주시는 분입니다.\n그 따뜻한 배려 덕분에 과장님과 함께하는 시간은 늘 기분 좋은 에너지와 웃음으로 기억됩니다.\n또한, 업무 관련 끊임없는 자기계발을 위해 묵묵히 노력하시고, 이를 값진 결과로 증명해내시는 모습은 동료들에게 큰 귀감이 됩니다.\n앞으로도 지금처럼 선후배 동료들과 깊이 소통하고 함께 성장하며, 더욱 발전하는 대성에너지를 만들어가길 기대합니다.\n다가오는 새해에도 건강과 긍정 에너지가 늘 가득하시길 진심으로 응원하겠습니다!",
+      "excerpt": "김재훈 과장님은 오랜만에 마주하는 선후배 동료들도 마치 어제 본 사이처럼 친근하고 세심하게 챙겨주시는 분입니다.",
+      "photos": [
+        "media/photos/61_1.jpg",
+        "media/photos/61_2.jpg",
+        "media/photos/61_3.jpg",
+        "media/photos/61_4.jpg"
+      ]
+    },
+    {
+      "id": 62,
+      "week": 31,
+      "episodeId": "ep15",
+      "noticeDate": "공지 예정",
+      "sentDate": "2026-12-04",
+      "department": "HR팀",
+      "name": "박은숙",
+      "rank": "대리",
+      "fullName": "HR팀 박은숙 대리",
+      "repeatCount": 1,
+      "message": "박은숙 대리님, 안녕하세요.\n늘 알차고 유익한 교육을 위해 고민하고 애쓰는 모습이 인상적이었습니다.\n이른 아침 교육에 참여하는 직원들의 허기까지 생각하며 간식 하나에도 세심하게 신경 쓰는 모습에서 동료들을 생각하는 따뜻한 마음이 느껴졌습니다. (특히 계란은 센스만점^^)\n돌이켜 보면 오랜 시간 직장생활의 희로애락을 함께하며 참 많은 이야기를 나누고 지내온 것 같습니다.\n오랜 세월 좋은 동료로 함께할 수 있어 감사하고, 언제나 맡은 일에 최선을 다하는 모습을 응원합니다.\n앞으로도 서로에게 힘이 되는 좋은 동료로 함께했으면 좋겠습니다.\n항상 건강하시고 행복하세요.",
+      "excerpt": "늘 알차고 유익한 교육을 위해 고민하고 애쓰는 모습이 인상적이었습니다.",
+      "photos": [
+        "media/photos/62_1.jpg",
+        "media/photos/62_2.jpg",
+        "media/photos/62_3.jpg",
+        "media/photos/62_4.jpg"
+      ]
+    }
+  ]
+};
+</script>
+
+  <script>
+    const STORAGE_KEY = 'daesung_gratitude_storybook_2026_v1';
+    const DEFAULT_DATA = JSON.parse(JSON.stringify(window.STORYBOOK_DATA));
+    let state = loadState();
+
+    let currentView = 'magazine';
+    let currentFlipIndex = 0;
+    let currentModalStoryId = null;
+    let lightboxPhotos = [];
+    let lightboxIndex = 0;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.stories) && parsed.stories.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function recalculateRepeats() {
+      const counts = {};
+      state.stories.forEach(s => {
+        const key = `${s.department} ${s.name} ${s.rank}`.trim();
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      state.stories.forEach(s => {
+        const key = `${s.department} ${s.name} ${s.rank}`.trim();
+        s.fullName = key;
+        s.repeatCount = counts[key] || 1;
+      });
+    }
+
+    function initApp() {
+      recalculateRepeats();
+      if (state.meta && state.meta.hideAdminButton) {
+        document.getElementById('adminTriggerBtn').classList.add('hidden-mode');
+      }
+      renderHeaderStats();
+      populateFilters();
+      renderMagazine();
+      renderFlipbook();
+      renderVideos();
+      renderInsights();
+    }
+
+    function renderHeaderStats() {
+      const total = state.stories.length;
+      const maxWeek = state.stories.reduce((m, s) => Math.max(m, Number(s.week) || 0), 0);
+      const depts = new Set(state.stories.map(s => s.department).filter(Boolean));
+      const target = Number(state.meta.targetCount) || 70;
+      const pct = Math.min(100, Math.round((total / target) * 1000) / 10);
+
+      document.getElementById('navTitle').textContent = state.meta.title;
+      document.getElementById('heroTitle').textContent = state.meta.title;
+      document.getElementById('navOrg').textContent = state.meta.organization;
+      document.getElementById('footerOrg').textContent = state.meta.organization;
+      document.title = state.meta.title;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statWeeks').textContent = maxWeek;
+      document.getElementById('statEps').textContent = state.episodes.length;
+      document.getElementById('statDepts').textContent = depts.size;
+      document.getElementById('statPhotos').textContent = total * 4;
+      document.getElementById('goalTarget').textContent = target;
+      document.getElementById('goalPct').textContent = pct.toFixed(1) + '%';
+      document.getElementById('goalFill').style.width = pct + '%';
+    }
+
+    function populateFilters() {
+      const deptSel = document.getElementById('deptFilter');
+      const curDept = deptSel.value;
+      const depts = [...new Set(state.stories.map(s => s.department).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'ko'));
+      deptSel.innerHTML = '<option value="">전체 부서 (' + depts.length + '개 팀)</option>' +
+        depts.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join('');
+      deptSel.value = curDept;
+
+      const epSel = document.getElementById('epFilter');
+      const curEp = epSel.value;
+      epSel.innerHTML = '<option value="">전체 회차 (' + state.episodes.length + '회)</option>' +
+        state.episodes.map(e => `<option value="${escapeHtml(e.id)}">제${e.number}회 (${escapeHtml(e.weekRange)} · ${escapeHtml(e.noticeDate)})</option>`).join('');
+      epSel.value = curEp;
+
+      const jumpSel = document.getElementById('flipJumpSelect');
+      const sorted = [...state.stories].sort((a,b) => a.id - b.id);
+      jumpSel.innerHTML = sorted.map((s, idx) =>
+        `<option value="${idx}">No.${pad2(s.id)} · ${escapeHtml(s.department)} ${escapeHtml(s.name)} ${escapeHtml(s.rank)} (${s.week}주차)</option>`
+      ).join('');
+    }
+
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
+      document.querySelectorAll('.view-section').forEach(sec => {
+        sec.classList.toggle('active', sec.id === 'view-' + view);
+      });
+      if (view === 'flipbook') renderFlipbook();
+      if (view === 'videos') renderVideos();
+      if (view === 'insights') renderInsights();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('deptFilter').value = '';
+      document.getElementById('epFilter').value = '';
+      document.getElementById('sortOrder').value = 'desc';
+      renderMagazine();
+    }
+
+    function getFilteredStories() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const dept = document.getElementById('deptFilter').value;
+      const ep = document.getElementById('epFilter').value;
+      return state.stories.filter(s => {
+        if (dept && s.department !== dept) return false;
+        if (ep && s.episodeId !== ep) return false;
+        if (q) {
+          const hay = `${s.id} ${s.department} ${s.name} ${s.rank} ${s.message} ${s.week}주차`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderMiniStripSlot(photoUrl, idx) {
+      return `
+        <div class="strip-slot">
+          <img src="${escapeHtml(photoUrl)}" alt="사진 ${idx+1}" loading="lazy"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <div class="strip-placeholder" style="display:none;">
+            <span>📷</span>
+            <div>#${idx+1}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMagazine() {
+      const filtered = getFilteredStories();
+      const sortOrder = document.getElementById('sortOrder').value;
+      const container = document.getElementById('magazineContainer');
+      document.getElementById('resultCount').textContent = `총 ${filtered.length}편 표시 중`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:60px 20px; background:#fff; border:1px solid var(--border); border-radius:16px;">
+            <div style="font-size:36px; margin-bottom:10px;">🍂</div>
+            <h3 style="font-family:var(--font-serif); margin-bottom:6px;">검색 조건에 맞는 감사 스토리가 없습니다</h3>
+            <p style="font-size:13.5px; color:var(--ink-muted);">검색어나 필터를 초기화해 다시 살펴보세요.</p>
+          </div>`;
+        return;
+      }
+
+      const eps = [...state.episodes].sort((a,b) => sortOrder === 'desc' ? b.number - a.number : a.number - b.number);
+      let html = '';
+
+      eps.forEach(ep => {
+        const epStories = filtered
+          .filter(s => s.episodeId === ep.id)
+          .sort((a,b) => sortOrder === 'desc' ? b.id - a.id : a.id - b.id);
+        if (epStories.length === 0) return;
+
+        const isUpcoming = ep.noticeDate === '공지 예정';
+        html += `
+          <article class="episode-block">
+            <div class="episode-header">
+              <div class="ep-meta">
+                <div class="ep-badges">
+                  <span class="ep-badge">CHAPTER ${pad2(ep.number)}</span>
+                  <span class="ep-date-badge">${escapeHtml(ep.weekRange)} · ${epStories.length}명</span>
+                  <span class="ep-date-badge ${isUpcoming ? 'upcoming' : ''}">공지일: ${escapeHtml(ep.noticeDate)}</span>
+                </div>
+                <h2 class="ep-title">${escapeHtml(ep.title)}</h2>
+              </div>
+              <button class="ep-video-btn" onclick="openVideoModal('${escapeHtml(ep.id)}')">
+                ▶ ${epStories.length}인 축하 동영상 보기
+              </button>
+            </div>
+            <div class="story-grid">
+              ${epStories.map(s => `
+                <div class="story-card" onclick="openStoryModal(${s.id})">
+                  <div class="card-photos-strip">
+                    ${(s.photos || []).slice(0,4).map((p, i) => renderMiniStripSlot(p, i)).join('')}
+                  </div>
+                  <div class="card-body">
+                    <div class="card-top">
+                      <span class="seq-num">No.${pad2(s.id)} · ${s.week}주차</span>
+                      <span class="card-date">${escapeHtml(s.sentDate)}</span>
+                    </div>
+                    <div class="recipient-row">
+                      <span class="recipient-name">${escapeHtml(s.name)} ${escapeHtml(s.rank)}</span>
+                      <span class="recipient-dept">${escapeHtml(s.department)}</span>
+                      ${s.repeatCount > 1 ? `<span class="repeat-tag">✨ ${s.repeatCount}회 선정</span>` : ''}
+                    </div>
+                    <p class="card-excerpt">${escapeHtml(s.excerpt)}</p>
+                    <div class="card-footer">
+                      <span>📷 사진 4장 · 익명 메시지</span>
+                      <span class="read-more">펼쳐보기 →</span>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </article>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function buildSpreadHtml(story) {
+      const ep = state.episodes.find(e => e.id === story.episodeId);
+      const photos = (story.photos && story.photos.length === 4)
+        ? story.photos
+        : [1,2,3,4].map(i => `media/photos/${pad2(story.id)}_${i}.jpg`);
+
+      const photoFrames = photos.map((p, idx) => `
+        <div class="photo-frame" onclick="openLightbox(${story.id}, ${idx})">
+          <div class="photo-box">
+            <img src="${escapeHtml(p)}" alt="${escapeHtml(story.name)} 사진 ${idx+1}"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div class="photo-empty" style="display:none;">
+              <div class="ph-icon">🖼️</div>
+              <div class="ph-num">추억 사진 ${idx+1}</div>
+              <div class="ph-path">${escapeHtml(p)}</div>
+            </div>
+          </div>
+          <div class="photo-caption">
+            <span>Photo 0${idx+1}</span>
+            <span>클릭하여 확대</span>
+          </div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="spread-left">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <span class="ep-badge">CHAPTER ${ep ? pad2(ep.number) : '--'} · ${story.week}주차</span>
+              <span style="font-size:12px; color:var(--ink-muted);">발송일 ${escapeHtml(story.sentDate)}</span>
+            </div>
+            <h3 style="font-family:var(--font-serif); font-size:18px; color:var(--ink-primary);">
+              ${escapeHtml(story.name)} ${escapeHtml(story.rank)}님의 소중한 순간 (4컷)
+            </h3>
+            <div class="photo-grid-2x2">${photoFrames}</div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:10px; border-top:1px dashed var(--border);">
+            <span style="font-size:12px; color:var(--ink-muted);">
+              ${ep ? `${escapeHtml(ep.title)} (${escapeHtml(ep.noticeDate)})` : ''}
+            </span>
+            ${ep ? `<button class="ep-video-btn" style="padding:7px 14px; font-size:12px;" onclick="openVideoModal('${escapeHtml(ep.id)}')">▶ 회차 축하 영상</button>` : ''}
+          </div>
+        </div>
+        <div class="spread-right">
+          <div class="letter-header">
+            <div class="letter-kicker">
+              <span>No.${pad2(story.id)} 감사 스토리</span>
+              <span>·</span>
+              <span>${escapeHtml(story.department)}</span>
+              ${story.repeatCount > 1 ? `<span class="repeat-tag">✨ ${story.repeatCount}회 선정 주인공</span>` : ''}
+            </div>
+            <h2 class="letter-recipient">To. ${escapeHtml(story.department)} ${escapeHtml(story.name)} ${escapeHtml(story.rank)}님</h2>
+          </div>
+          <div class="letter-body">${escapeHtml(story.message)}</div>
+          <div class="letter-signoff">
+            <span>2026 감사릴레이 · ${story.week}주차 전달</span>
+            <strong>— 따뜻한 마음을 담아, 익명의 동료 드림</strong>
+          </div>
+        </div>
+      `;
+    }
+
+    /* Story Modal */
+    function openStoryModal(storyId) {
+      currentModalStoryId = storyId;
+      const sorted = [...state.stories].sort((a,b) => a.id - b.id);
+      const idx = sorted.findIndex(s => s.id === storyId);
+      if (idx === -1) return;
+      const story = sorted[idx];
+
+      document.getElementById('modalSpreadBody').innerHTML = buildSpreadHtml(story);
+      document.getElementById('modalTitleInfo').textContent = `No.${pad2(story.id)} / ${sorted.length} · ${story.department} ${story.name} ${story.rank}`;
+      document.getElementById('modalPrevBtn').disabled = idx <= 0;
+      document.getElementById('modalNextBtn').disabled = idx >= sorted.length - 1;
+      document.getElementById('storyModal').classList.add('open');
+    }
+
+    function navigateModal(delta) {
+      const sorted = [...state.stories].sort((a,b) => a.id - b.id);
+      const idx = sorted.findIndex(s => s.id === currentModalStoryId);
+      const nextIdx = idx + delta;
+      if (nextIdx >= 0 && nextIdx < sorted.length) {
+        openStoryModal(sorted[nextIdx].id);
+      }
+    }
+
+    function closeStoryModal() {
+      document.getElementById('storyModal').classList.remove('open');
+      currentModalStoryId = null;
+    }
+
+    /* Flipbook View */
+    function renderFlipbook() {
+      const sorted = [...state.stories].sort((a,b) => a.id - b.id);
+      if (sorted.length === 0) return;
+      if (currentFlipIndex < 0) currentFlipIndex = 0;
+      if (currentFlipIndex >= sorted.length) currentFlipIndex = sorted.length - 1;
+      const story = sorted[currentFlipIndex];
+
+      document.getElementById('flipSpreadBody').innerHTML = buildSpreadHtml(story);
+      document.getElementById('flipJumpSelect').value = String(currentFlipIndex);
+      document.getElementById('flipPageInfo').textContent = `${currentFlipIndex + 1} / ${sorted.length} 페이지`;
+      document.getElementById('flipPrevBtn').disabled = currentFlipIndex <= 0;
+      document.getElementById('flipNextBtn').disabled = currentFlipIndex >= sorted.length - 1;
+    }
+
+    function flipStep(delta) {
+      currentFlipIndex += delta;
+      renderFlipbook();
+    }
+
+    function flipJump(idx) {
+      currentFlipIndex = Number(idx) || 0;
+      renderFlipbook();
+    }
+
+    /* Video Archive & Player */
+    function renderVideos() {
+      const container = document.getElementById('videoGridContainer');
+      const eps = [...state.episodes].sort((a,b) => b.number - a.number);
+      container.innerHTML = eps.map(ep => {
+        const members = state.stories.filter(s => s.episodeId === ep.id).sort((a,b) => a.id - b.id);
+        const isUpcoming = ep.noticeDate === '공지 예정';
+        return `
+          <div class="video-card">
+            <div class="video-thumb" onclick="openVideoModal('${escapeHtml(ep.id)}')">
+              <div>
+                <div style="font-size:11.5px; color:#F3D9B1; margin-bottom:4px;">CHAPTER ${pad2(ep.number)} · ${escapeHtml(ep.weekRange)}</div>
+                <div style="font-family:var(--font-serif); font-size:18px; font-weight:700;">${escapeHtml(ep.title)}</div>
+                <div style="font-size:12px; opacity:0.75; margin-top:4px;">공지일: ${escapeHtml(ep.noticeDate)} ${isUpcoming ? '(업로드 예정)' : ''}</div>
+              </div>
+              <div class="play-circle">▶</div>
+            </div>
+            <div class="video-card-body">
+              <div style="font-size:12px; color:var(--ink-muted);">함께 축하받은 주인공 (${members.length}명)</div>
+              <div class="video-member-chips">
+                ${members.map(m => `
+                  <button class="member-chip" onclick="openStoryModal(${m.id})">
+                    No.${pad2(m.id)} ${escapeHtml(m.name)} ${escapeHtml(m.rank)} (${escapeHtml(m.department)})
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function extractYoutubeId(url) {
+      if (!url) return null;
+      const m = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function toEmbedUrl(url) {
+      if (!url) return null;
+      const ytId = extractYoutubeId(url);
+      if (ytId) return `https://www.youtube.com/embed/${ytId}?rel=0&playsinline=1`;
+      const vimeoMatch = url.match(/vimeo\.com\/(\d+)/);
+      if (vimeoMatch) return `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1`;
+      return null;
+    }
+
+    function openVideoModal(epId) {
+      const ep = state.episodes.find(e => e.id === epId);
+      if (!ep) return;
+      const members = state.stories.filter(s => s.episodeId === ep.id).sort((a,b) => a.id - b.id);
+      document.getElementById('videoModalTitle').textContent = `🎬 ${ep.title} (${ep.weekRange} · ${ep.noticeDate})`;
+
+      const url = (ep.videoUrl || '').trim();
+      const embed = toEmbedUrl(url);
+      let playerHtml = '';
+
+      const ytId = extractYoutubeId(url);
+      const isLocalFile = window.location.protocol === 'file:';
+      if (embed) {
+        if (ytId && isLocalFile) {
+          const watchUrl = `https://www.youtube.com/watch?v=${ytId}`;
+          const thumbUrl = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+          playerHtml = `
+            <div style="position:relative; border-radius:12px; overflow:hidden; background:#000; text-align:center;">
+              <a href="${escapeHtml(watchUrl)}" target="_blank" rel="noopener" style="display:block; position:relative; text-decoration:none; color:#fff;">
+                <img src="${escapeHtml(thumbUrl)}" alt="YouTube 미리보기" style="width:100%; max-height:460px; object-fit:cover; opacity:0.65; display:block;" />
+                <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:20px; background:rgba(0,0,0,0.28);">
+                  <div style="width:72px; height:72px; border-radius:50%; background:#FF0000; display:grid; place-items:center; font-size:28px; box-shadow:0 8px 24px rgba(0,0,0,0.45);">▶</div>
+                  <div style="font-weight:700; font-size:16px;">YouTube에서 축하 영상 바로 보기 ↗</div>
+                </div>
+              </a>
+            </div>
+            <p style="margin-top:10px; font-size:12.5px; color:rgba(250,246,240,0.75); line-height:1.6;">
+              💡 현재 PC 파일(<code>file://</code>)로 직접 열려 있어 유튜브 정책(오류 153)상 내부 재생이 제한됩니다.
+              <strong>GitHub Pages 또는 사내 웹서버(<code>https://</code>)에 올리면</strong> 이 창 안에서 바로 재생됩니다.
+            </p>`;
+        } else {
+          const watchUrl = ytId ? `https://www.youtube.com/watch?v=${ytId}` : url;
+          playerHtml = `
+            <div style="position:relative; padding-top:56.25%; border-radius:12px; overflow:hidden; background:#000;">
+              <iframe src="${escapeHtml(embed)}" title="YouTube video player" referrerpolicy="strict-origin-when-cross-origin"
+                      style="position:absolute; inset:0; width:100%; height:100%; border:0;"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowfullscreen></iframe>
+            </div>
+            <div style="margin-top:10px; display:flex; justify-content:flex-end;">
+              <a href="${escapeHtml(watchUrl)}" target="_blank" rel="noopener" style="font-size:12.5px; color:#F3D9B1; text-decoration:underline;">
+                재생이 안 되면 YouTube 새 창에서 열기 ↗
+              </a>
+            </div>`;
+        }
+      } else if (/^https?:\/\//i.test(url) && !/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+        playerHtml = `<div style="text-align:center; padding:42px 20px; border:1px dashed rgba(255,255,255,0.25); border-radius:12px;">
+          <div style="font-size:36px; margin-bottom:10px;">🔗</div>
+          <p style="margin-bottom:16px;">외부 사내 게시판 또는 스트리밍 링크로 연결되어 있습니다.</p>
+          <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="btn-primary" style="text-decoration:none;">새 창에서 축하 영상 열기 ↗</a>
+        </div>`;
+      } else {
+        playerHtml = `
+          <video id="activeVideoEl" controls playsinline style="width:100%; max-height:60vh; border-radius:12px; background:#000;"
+                 onerror="document.getElementById('videoFallbackBox').style.display='block'; this.style.display='none';">
+            <source src="${escapeHtml(url)}" type="video/mp4" />
+          </video>
+          <div id="videoFallbackBox" style="display:none; text-align:center; padding:38px 20px; border:1px dashed rgba(255,255,255,0.25); border-radius:12px;">
+            <div style="font-size:38px; margin-bottom:10px;">🎬</div>
+            <h4 style="font-family:var(--font-serif); font-size:18px; margin-bottom:8px;">축하 동영상 파일 연결 대기 중</h4>
+            <p style="font-size:13.5px; color:rgba(250,246,240,0.78); line-height:1.7;">
+              스토리북 폴더 안의 <code>${escapeHtml(url || 'media/videos/' + ep.id + '.mp4')}</code> 위치에 MP4 영상을 넣어주시거나,<br />
+              우측 상단 <strong>[⚙️ 관리 / 업데이트 → 🎬 회차별 동영상 연결]</strong>에서 유튜브·사내 링크를 등록해 주세요.
+            </p>
+          </div>
+        `;
+      }
+
+      document.getElementById('videoModalBody').innerHTML = `
+        ${playerHtml}
+        <div style="margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.14);">
+          <div style="font-size:12px; color:#F3D9B1; margin-bottom:8px;">이 회차의 주인공 (${members.length}명)</div>
+          <div class="video-member-chips">
+            ${members.map(m => `
+              <button class="member-chip" style="background:rgba(255,255,255,0.1); color:#FAF6F0; border-color:rgba(255,255,255,0.2);"
+                      onclick="closeVideoModal(); openStoryModal(${m.id});">
+                No.${pad2(m.id)} ${escapeHtml(m.department)} ${escapeHtml(m.name)} ${escapeHtml(m.rank)}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      document.getElementById('videoModal').classList.add('open');
+    }
+
+    function closeVideoModal() {
+      const v = document.getElementById('activeVideoEl');
+      if (v) v.pause();
+      document.getElementById('videoModalBody').innerHTML = '';
+      document.getElementById('videoModal').classList.remove('open');
+    }
+
+    /* Lightbox */
+    function openLightbox(storyId, photoIdx) {
+      const story = state.stories.find(s => s.id === storyId);
+      if (!story) return;
+      lightboxPhotos = story.photos || [];
+      lightboxIndex = photoIdx;
+      updateLightbox();
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function updateLightbox() {
+      const img = document.getElementById('lightboxImg');
+      img.src = lightboxPhotos[lightboxIndex] || '';
+      document.getElementById('lightboxCaption').textContent = `사진 ${lightboxIndex + 1} / ${lightboxPhotos.length} (${lightboxPhotos[lightboxIndex] || ''})`;
+    }
+
+    function stepLightbox(delta) {
+      if (!lightboxPhotos.length) return;
+      lightboxIndex = (lightboxIndex + delta + lightboxPhotos.length) % lightboxPhotos.length;
+      updateLightbox();
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    /* Insights & Charts */
+    function renderInsights() {
+      // Monthly chart
+      const monthCounts = {};
+      state.stories.forEach(s => {
+        const ym = (s.sentDate || '').slice(0, 7) || '미정';
+        monthCounts[ym] = (monthCounts[ym] || 0) + 1;
+      });
+      const months = Object.keys(monthCounts).sort();
+      const maxM = Math.max(1, ...Object.values(monthCounts));
+      document.getElementById('monthlyChart').innerHTML = months.map(m => {
+        const c = monthCounts[m];
+        const label = m.includes('-') ? `${Number(m.split('-')[1])}월 (${m.split('-')[0]})` : m;
+        return `
+          <div class="bar-row" style="cursor:default;">
+            <span>${escapeHtml(label)}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${(c/maxM)*100}%"></div></div>
+            <strong style="text-align:right;">${c}명</strong>
+          </div>`;
+      }).join('');
+
+      // Keyword Cloud
+      const words = ['감사','함께','건강','마음','따뜻','동료','행복','진심','응원','든든','에너지','선배','후배','배려','도움','긍정','미소','웃음','친절','성실','책임감','열정','위로'];
+      const joined = state.stories.map(s => s.message).join('\n');
+      const kwData = words.map(w => ({ word: w, count: joined.split(w).length - 1 }))
+        .filter(x => x.count > 0)
+        .sort((a,b) => b.count - a.count);
+      const maxK = Math.max(1, ...(kwData.map(k => k.count)));
+      document.getElementById('keywordCloud').innerHTML = kwData.map(k => {
+        const size = 12.5 + (k.count / maxK) * 8;
+        return `<button class="kw-pill" style="font-size:${size.toFixed(1)}px; font-weight:${k.count > maxK*0.4 ? 700 : 500};"
+                        onclick="filterByKeyword('${escapeHtml(k.word)}')">
+                  #${escapeHtml(k.word)} <small>${k.count}</small>
+                </button>`;
+      }).join('');
+
+      // Department chart
+      const deptCounts = {};
+      state.stories.forEach(s => {
+        const d = s.department || '기타';
+        deptCounts[d] = (deptCounts[d] || 0) + 1;
+      });
+      const depts = Object.entries(deptCounts).sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'));
+      const maxD = Math.max(1, ...(depts.map(x => x[1])));
+      document.getElementById('deptChart').innerHTML = depts.map(([d, c]) => `
+        <div class="bar-row" onclick="filterByDept('${escapeHtml(d)}')">
+          <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${escapeHtml(d)}">${escapeHtml(d)}</span>
+          <div class="bar-track"><div class="bar-fill sage" style="width:${(c/maxD)*100}%"></div></div>
+          <strong style="text-align:right;">${c}명</strong>
+        </div>
+      `).join('');
+    }
+
+    function filterByKeyword(word) {
+      resetFilters();
+      document.getElementById('searchInput').value = word;
+      switchView('magazine');
+      renderMagazine();
+      showToast(`'${word}' 키워드가 포함된 스토리를 표시합니다.`);
+    }
+
+    function filterByDept(dept) {
+      resetFilters();
+      document.getElementById('deptFilter').value = dept;
+      switchView('magazine');
+      renderMagazine();
+      showToast(`${dept} 동료들의 스토리를 표시합니다.`);
+    }
+
+    /* ================= ADMIN & UPDATE CENTER ================= */
+    function openAdminModal() {
+      populateAdminForms();
+      document.getElementById('adminModal').classList.add('open');
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.remove('open');
+    }
+
+    function switchAdminTab(tab) {
+      document.querySelectorAll('.admin-tab').forEach(b => b.classList.toggle('active', b.dataset.atab === tab));
+      document.querySelectorAll('.admin-panel').forEach(p => p.classList.toggle('active', p.id === 'atab-' + tab));
+    }
+
+    function populateAdminForms() {
+      const sel = document.getElementById('editStorySelect');
+      const sorted = [...state.stories].sort((a,b) => b.id - a.id);
+      sel.innerHTML = '<option value="NEW">➕ 새 감사 스토리 추가 (다음 순번 자동 생성)</option>' +
+        sorted.map(s => `<option value="${s.id}">No.${pad2(s.id)} · ${escapeHtml(s.department)} ${escapeHtml(s.name)} ${escapeHtml(s.rank)} (${s.week}주차)</option>`).join('');
+
+      const epSel = document.getElementById('fEpisode');
+      epSel.innerHTML = state.episodes.map(e => `<option value="${escapeHtml(e.id)}">제${e.number}회 (${escapeHtml(e.weekRange)} · ${escapeHtml(e.noticeDate)})</option>`).join('');
+
+      resetStoryForm();
+      renderEpisodeEditList();
+
+      document.getElementById('metaTitleInput').value = state.meta.title || '';
+      document.getElementById('metaTargetInput').value = state.meta.targetCount || 70;
+    }
+
+    function resetStoryForm() {
+      document.getElementById('editStorySelect').value = 'NEW';
+      const nextSeq = state.stories.reduce((m, s) => Math.max(m, s.id), 0) + 1;
+      const nextWeek = Math.ceil(nextSeq / 2);
+      const lastEp = state.episodes[state.episodes.length - 1];
+      document.getElementById('fSeq').value = nextSeq;
+      document.getElementById('fWeek').value = nextWeek;
+      if (lastEp) document.getElementById('fEpisode').value = lastEp.id;
+      document.getElementById('fSentDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('fDept').value = '';
+      document.getElementById('fName').value = '';
+      document.getElementById('fRank').value = '';
+      document.getElementById('fMessage').value = '';
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('fPhoto' + i).value = `media/photos/${pad2(nextSeq)}_${i}.jpg`;
+      }
+      document.getElementById('deleteStoryBtn').style.display = 'none';
+    }
+
+    function loadStoryIntoForm(val) {
+      if (val === 'NEW') { resetStoryForm(); return; }
+      const s = state.stories.find(x => x.id === Number(val));
+      if (!s) return;
+      document.getElementById('fSeq').value = s.id;
+      document.getElementById('fWeek').value = s.week;
+      document.getElementById('fEpisode').value = s.episodeId;
+      document.getElementById('fSentDate').value = s.sentDate || '';
+      document.getElementById('fDept').value = s.department || '';
+      document.getElementById('fName').value = s.name || '';
+      document.getElementById('fRank').value = s.rank || '';
+      document.getElementById('fMessage').value = s.message || '';
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('fPhoto' + i).value = (s.photos && s.photos[i-1]) || `media/photos/${pad2(s.id)}_${i}.jpg`;
+      }
+      document.getElementById('deleteStoryBtn').style.display = 'inline-block';
+    }
+
+    function cleanClientMessage(raw) {
+      let text = String(raw || '').replace(/\r\n/g, '\n');
+      if (text.includes('수정본') && /-{2,}[^\n]*수정본[^\n]*-{2,}/.test(text)) {
+        const parts = text.split(/-{2,}[^\n]*수정본[^\n]*-{2,}/);
+        if (parts.length > 1) text = parts[parts.length - 1];
+      }
+      text = text.replace(/<삭제>[\s\S]*?<\/?삭제>/g, '');
+      return text.split('\n').map(l => l.trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    function makeClientExcerpt(text) {
+      const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+      const candidates = (lines.length > 1 && lines[0].length < 45) ? lines.slice(1) : lines;
+      for (const line of candidates) {
+        if (line.length >= 18) {
+          const first = line.split(/(?<=[.!?])\s+/)[0];
+          return first.length > 82 ? first.slice(0, 79).trim() + '…' : first;
+        }
+      }
+      const first = lines[0] || '';
+      return first.length > 82 ? first.slice(0, 79).trim() + '…' : first;
+    }
+
+    function saveStoryForm() {
+      const id = Number(document.getElementById('fSeq').value);
+      const week = Number(document.getElementById('fWeek').value);
+      const episodeId = document.getElementById('fEpisode').value;
+      const sentDate = document.getElementById('fSentDate').value;
+      const department = document.getElementById('fDept').value.trim();
+      const name = document.getElementById('fName').value.trim();
+      const rank = document.getElementById('fRank').value.trim();
+      const message = cleanClientMessage(document.getElementById('fMessage').value);
+      const photos = [1,2,3,4].map(i => document.getElementById('fPhoto' + i).value.trim() || `media/photos/${pad2(id)}_${i}.jpg`);
+
+      if (!id || !name || !message) {
+        showToast('순번, 성명, 감사메시지 내용을 입력해 주세요.');
+        return;
+      }
+
+      const ep = state.episodes.find(e => e.id === episodeId);
+      const entry = {
+        id, week, episodeId,
+        noticeDate: ep ? ep.noticeDate : '공지 예정',
+        sentDate, department, name, rank,
+        fullName: `${department} ${name} ${rank}`.trim(),
+        repeatCount: 1,
+        message,
+        excerpt: makeClientExcerpt(message),
+        photos
+      };
+
+      const existingIdx = state.stories.findIndex(s => s.id === id);
+      if (existingIdx >= 0) {
+        state.stories[existingIdx] = entry;
+      } else {
+        state.stories.push(entry);
+      }
+      state.stories.sort((a,b) => a.id - b.id);
+      persistState();
+      initApp();
+      populateAdminForms();
+      showToast(`No.${pad2(id)} ${name}님의 감사 스토리가 저장되었습니다.`);
+    }
+
+    function deleteCurrentStory() {
+      const id = Number(document.getElementById('fSeq').value);
+      if (!confirm(`No.${pad2(id)} 스토리를 삭제하시겠습니까?`)) return;
+      state.stories = state.stories.filter(s => s.id !== id);
+      persistState();
+      initApp();
+      populateAdminForms();
+      showToast(`No.${pad2(id)} 스토리가 삭제되었습니다.`);
+    }
+
+    function renderEpisodeEditList() {
+      const wrap = document.getElementById('episodeEditList');
+      wrap.innerHTML = state.episodes.map((ep, idx) => `
+        <div class="ep-edit-row">
+          <div>
+            <strong>제${ep.number}회</strong>
+            <div style="font-size:11.5px; color:var(--ink-muted);">${escapeHtml(ep.weekRange)}</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <input type="text" data-ep-idx="${idx}" data-field="title" value="${escapeHtml(ep.title)}" placeholder="회차 제목"
+                   style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-size:13px;" />
+            <input type="text" data-ep-idx="${idx}" data-field="videoUrl" value="${escapeHtml(ep.videoUrl || '')}" placeholder="media/videos/ep01.mp4 또는 유튜브/사내 URL"
+                   style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-size:12.5px;" />
+          </div>
+          <input type="text" data-ep-idx="${idx}" data-field="noticeDate" value="${escapeHtml(ep.noticeDate)}" placeholder="YYYY-MM-DD"
+                 style="padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-size:12.5px;" />
+        </div>
+      `).join('');
+    }
+
+    function addNewEpisode() {
+      const nextNum = state.episodes.reduce((m, e) => Math.max(m, e.number), 0) + 1;
+      const lastStoriesMaxWeek = state.stories.reduce((m, s) => Math.max(m, s.week), 0);
+      const id = `ep${pad2(nextNum)}`;
+      state.episodes.push({
+        id,
+        number: nextNum,
+        title: `제${nextNum}회 감사 축하 영상`,
+        noticeDate: '공지 예정',
+        weekRange: `${lastStoriesMaxWeek + 1}~${lastStoriesMaxWeek + 2}주차`,
+        videoUrl: `media/videos/${id}.mp4`,
+        videoNote: ''
+      });
+      renderEpisodeEditList();
+      populateAdminForms();
+      showToast(`제${nextNum}회 회차가 추가되었습니다.`);
+    }
+
+    function saveEpisodesForm() {
+      document.querySelectorAll('#episodeEditList input').forEach(inp => {
+        const idx = Number(inp.dataset.epIdx);
+        const field = inp.dataset.field;
+        if (state.episodes[idx]) state.episodes[idx][field] = inp.value.trim();
+      });
+      // Sync noticeDate to stories
+      const epMap = Object.fromEntries(state.episodes.map(e => [e.id, e]));
+      state.stories.forEach(s => {
+        if (epMap[s.episodeId]) s.noticeDate = epMap[s.episodeId].noticeDate;
+      });
+      persistState();
+      initApp();
+      showToast('회차별 동영상 설정이 저장되었습니다.');
+    }
+
+    /* Excel (.xlsx) Import in Browser */
+    function formatExcelDate(val) {
+      if (val === null || val === undefined || val === '') return '';
+      if (val instanceof Date && !isNaN(val)) {
+        const y = val.getFullYear();
+        const m = pad2(val.getMonth() + 1);
+        const d = pad2(val.getDate());
+        return `${y}-${m}-${d}`;
+      }
+      if (typeof val === 'number' && typeof XLSX !== 'undefined' && XLSX.SSF) {
+        const d = XLSX.SSF.parse_date_code(val);
+        if (d) return `${d.y}-${pad2(d.m)}-${pad2(d.d)}`;
+      }
+      const str = String(val).trim();
+      const match = str.match(/(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
+      if (match) return `${match[1]}-${pad2(match[2])}-${pad2(match[3])}`;
+      return str;
+    }
+
+    function handleExcelUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        showToast('오프라인 상태에서는 엑셀 자동 변환 라이브러리(SheetJS)를 불러올 수 없습니다. 인터넷 연결 후 다시 시도해 주세요.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+
+          const oldStoryMap = Object.fromEntries(state.stories.map(s => [s.id, s]));
+          const oldEpByDate = Object.fromEntries(state.episodes.map(ep => [ep.noticeDate, ep]));
+          const oldEpByNum = Object.fromEntries(state.episodes.map(ep => [ep.number, ep]));
+
+          const newStories = [];
+          const groupOrder = [];
+          const groupRows = {};
+
+          rows.forEach((r, idx) => {
+            const seq = Number(r['순번'] || (idx + 1));
+            const week = Number(r['주차'] || Math.ceil(seq / 2));
+            const noticeRaw = formatExcelDate(r['공지일']);
+            const sentDate = formatExcelDate(r['발송일']);
+            const recipientRaw = String(r['받은직원'] || '').trim();
+            const msgRaw = String(r['감사메시지 내용'] || '').trim();
+            if (!recipientRaw || !msgRaw) return;
+
+            // Group upcoming (empty 공지일) in chunks of 4 by sequence so 30~31주차, 32~33주차, 34~35주차 separate cleanly!
+            let groupKey = noticeRaw;
+            if (!groupKey) {
+              const upcomingBucket = Math.floor((week - 30) / 2);
+              groupKey = upcomingBucket >= 0 ? `공지 예정_${upcomingBucket}` : '공지 예정';
+            }
+            if (!groupRows[groupKey]) {
+              groupRows[groupKey] = [];
+              groupOrder.push(groupKey);
+            }
+            groupRows[groupKey].push({ seq, week, noticeRaw, sentDate, recipientRaw, msgRaw });
+          });
+
+          const newEpisodes = [];
+          groupOrder.forEach((gKey, gIdx) => {
+            const epNum = gIdx + 1;
+            const epId = `ep${pad2(epNum)}`;
+            const items = groupRows[gKey];
+            const minW = Math.min(...items.map(i => i.week));
+            const maxW = Math.max(...items.map(i => i.week));
+            const noticeDate = gKey.startsWith('공지 예정') ? '공지 예정' : gKey;
+            const prevEp = oldEpByDate[noticeDate] || oldEpByNum[epNum];
+
+            newEpisodes.push({
+              id: epId,
+              number: epNum,
+              title: prevEp ? prevEp.title : `제${epNum}회 감사 축하 영상`,
+              noticeDate,
+              weekRange: minW === maxW ? `${minW}주차` : `${minW}~${maxW}주차`,
+              videoUrl: prevEp ? prevEp.videoUrl : `media/videos/${epId}.mp4`,
+              videoNote: prevEp ? prevEp.videoNote : ''
+            });
+
+            items.forEach(item => {
+              const parts = item.recipientRaw.split(/\s+/);
+              const department = parts[0] || '기타';
+              const name = parts[1] || item.recipientRaw;
+              const rank = parts.slice(2).join(' ');
+              const cleaned = cleanClientMessage(item.msgRaw);
+              const prev = oldStoryMap[item.seq];
+              newStories.push({
+                id: item.seq,
+                week: item.week,
+                episodeId: epId,
+                noticeDate,
+                sentDate: item.sentDate,
+                department, name, rank,
+                fullName: item.recipientRaw,
+                repeatCount: 1,
+                message: cleaned,
+                excerpt: makeClientExcerpt(cleaned),
+                photos: prev ? prev.photos : [1,2,3,4].map(i => `media/photos/${pad2(item.seq)}_${i}.jpg`)
+              });
+            });
+          });
+
+          if (newStories.length === 0) {
+            showToast('유효한 감사메시지 행을 찾지 못했습니다. 컬럼명을 확인해 주세요.');
+            return;
+          }
+
+          const addedCount = newStories.length - state.stories.length;
+          state.episodes = newEpisodes;
+          state.stories = newStories.sort((a,b) => a.id - b.id);
+          state.meta.lastUpdated = new Date().toISOString().slice(0, 10);
+          persistState();
+          initApp();
+          populateAdminForms();
+
+          document.getElementById('excelUploadLog').innerHTML = `
+            <div class="notice-box" style="margin-top:10px;">
+              ✅ <strong>${escapeHtml(file.name)}</strong> 반영 완료!<br />
+              • 총 <strong>${state.stories.length}편</strong> (${addedCount >= 0 ? '+' + addedCount : addedCount}편 변화), <strong>${state.episodes.length}개 회차</strong> 구성 완료<br />
+              • 보낸직원 정보 제외 및 익명화 정리 완료<br />
+              👉 이제 <strong>[💾 저장 및 배포본 내보내기]</strong> 탭에서 완성본 HTML 또는 data.js를 다운로드해 보관·배포하세요!
+            </div>`;
+          showToast(`엑셀 반영 완료! 총 ${state.stories.length}편이 업데이트되었습니다.`);
+        } catch (err) {
+          showToast('엑셀 읽기 중 오류가 발생했습니다: ' + err.message);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function saveMetaSettings() {
+      state.meta.title = document.getElementById('metaTitleInput').value.trim() || state.meta.title;
+      state.meta.targetCount = Number(document.getElementById('metaTargetInput').value) || 70;
+      persistState();
+      initApp();
+      showToast('기본 정보가 저장되었습니다.');
+    }
+
+    function resetToDefaultData() {
+      if (!confirm('브라우저 임시저장 내용을 지우고 초기 엑셀 데이터(62명)로 되돌리시겠습니까?')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      initApp();
+      populateAdminForms();
+      showToast('초기 데이터로 복원되었습니다.');
+    }
+
+    /* Export Functions */
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportDataJs() {
+      const exportObj = JSON.parse(JSON.stringify(state));
+      exportObj.meta.hideAdminButton = document.getElementById('exportHideAdmin').checked;
+      const jsContent = 'window.STORYBOOK_DATA = ' + JSON.stringify(exportObj, null, 2) + ';\n';
+      downloadBlob(jsContent, 'data.js', 'application/javascript;charset=utf-8');
+      showToast('data.js 파일이 다운로드되었습니다.');
+    }
+
+    function exportJsonBackup() {
+      downloadBlob(JSON.stringify(state, null, 2), `감사스토리북_백업_${new Date().toISOString().slice(0,10)}.json`, 'application/json;charset=utf-8');
+      showToast('JSON 백업 파일이 다운로드되었습니다.');
+    }
+
+    function exportStandaloneHtml() {
+      const exportObj = JSON.parse(JSON.stringify(state));
+      exportObj.meta.hideAdminButton = document.getElementById('exportHideAdmin').checked;
+      const safeJson = JSON.stringify(exportObj, null, 2).replace(/<\/script>/gi, '<\\/script>');
+      const dataScript = `<script id="embedded-storybook-data">\nwindow.STORYBOOK_DATA = ${safeJson};\n<\/script>`;
+
+      // Reconstruct clean HTML from current document
+      const clone = document.documentElement.cloneNode(true);
+      // Clean transient UI states in clone
+      clone.querySelectorAll('.modal-backdrop, .lightbox').forEach(el => el.classList.remove('open'));
+      const toast = clone.querySelector('#toast');
+      if (toast) toast.classList.remove('show');
+      const existingEmbedded = clone.querySelector('#embedded-storybook-data');
+      const existingExt = clone.querySelector('script[src="data.js"]');
+      const targetScript = existingEmbedded || existingExt;
+
+      let htmlOut = '<!DOCTYPE html>\n' + clone.outerHTML;
+      if (existingEmbedded) {
+        htmlOut = htmlOut.replace(/<script id="embedded-storybook-data">[\s\S]*?<\/script>/i, () => dataScript);
+      } else if (existingExt) {
+        htmlOut = htmlOut.replace(/<script src="data\.js"><\/script>/i, () => dataScript);
+      }
+
+      const suffix = exportObj.meta.hideAdminButton ? '_배포용' : '_편집용';
+      downloadBlob(htmlOut, `2026_감사릴레이_스토리북${suffix}_${new Date().toISOString().slice(0,10)}.html`, 'text/html;charset=utf-8');
+      showToast('완성본 HTML 파일이 다운로드되었습니다!');
+    }
+
+    /* Keyboard Shortcuts */
+    document.addEventListener('keydown', (e) => {
+      // Secret HR Admin unlock shortcut: Ctrl + Shift + A
+      if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+        e.preventDefault();
+        openAdminModal();
+        return;
+      }
+      if (document.getElementById('lightbox').classList.contains('open')) {
+        if (e.key === 'ArrowLeft') stepLightbox(-1);
+        if (e.key === 'ArrowRight') stepLightbox(1);
+        if (e.key === 'Escape') closeLightbox();
+        return;
+      }
+      if (document.getElementById('storyModal').classList.contains('open')) {
+        if (e.key === 'ArrowLeft') navigateModal(-1);
+        if (e.key === 'ArrowRight') navigateModal(1);
+        if (e.key === 'Escape') closeStoryModal();
+        return;
+      }
+      if (document.getElementById('videoModal').classList.contains('open')) {
+        if (e.key === 'Escape') closeVideoModal();
+        return;
+      }
+      if (document.getElementById('adminModal').classList.contains('open')) {
+        if (e.key === 'Escape') closeAdminModal();
+        return;
+      }
+      if (currentView === 'flipbook' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        if (e.key === 'ArrowLeft') flipStep(-1);
+        if (e.key === 'ArrowRight') flipStep(1);
+      }
+    });
+
+    // Drag & Drop for Excel zone
+    const dropZone = document.getElementById('excelDropZone');
+    if (dropZone) {
+      ['dragenter','dragover'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.add('dragover'); }));
+      ['dragleave','drop'].forEach(ev => dropZone.addEventListener(ev, e => { e.preventDefault(); dropZone.classList.remove('dragover'); }));
+      dropZone.addEventListener('drop', e => {
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleExcelUpload({ target: { files: e.dataTransfer.files } });
+        }
+      });
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
